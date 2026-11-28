@@ -4,59 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/app_colors.dart';
-
-class IconicMoment {
-  final String id;
-  final String studentName;
-  final String batch;
-  final String title;
-  final String story;
-  final String category;
-  final String badgeEmoji;
-  final Map<String, int> reactions;
-
-  static const List<String> reactionEmojis = ['👏', '❤️', '😂', '🔥', '🏆'];
-
-  IconicMoment({
-    required this.id,
-    required this.studentName,
-    required this.batch,
-    required this.title,
-    required this.story,
-    required this.category,
-    required this.badgeEmoji,
-    Map<String, int>? reactions,
-  }) : reactions = reactions ?? {for (var e in reactionEmojis) e: 0};
-
-  Map<String, dynamic> toMap() => {
-        'id': id,
-        'studentName': studentName,
-        'batch': batch,
-        'title': title,
-        'story': story,
-        'category': category,
-        'badgeEmoji': badgeEmoji,
-        'reactions': reactions,
-      };
-
-  factory IconicMoment.fromMap(Map<String, dynamic> map) {
-    final rawReactions = map['reactions'] as Map<String, dynamic>?;
-    final Map<String, int> rx = {
-      for (var e in reactionEmojis) e: (rawReactions != null && rawReactions[e] != null) ? (rawReactions[e] as num).toInt() : 0,
-    };
-
-    return IconicMoment(
-      id: map['id'] ?? '',
-      studentName: map['studentName'] ?? '',
-      batch: map['batch'] ?? '2013',
-      title: map['title'] ?? '',
-      story: map['story'] ?? '',
-      category: map['category'] ?? 'Campus',
-      badgeEmoji: map['badgeEmoji'] ?? '✨',
-      reactions: rx,
-    );
-  }
-}
+import '../../services/iconic_moments_service.dart';
 
 class IconicMomentsScreen extends StatefulWidget {
   const IconicMomentsScreen({super.key});
@@ -66,12 +14,12 @@ class IconicMomentsScreen extends StatefulWidget {
 }
 
 class _IconicMomentsScreenState extends State<IconicMomentsScreen> {
-  static const String _storageKey = 'mdrs_iconic_moments_students_v3';
   static const String _userReactionsKey = 'mdrs_user_reacted_emojis_v3';
 
   List<IconicMoment> _moments = [];
   Set<String> _userReactedKeys = {};
   String _selectedFilter = 'All';
+  bool _isSyncing = false;
 
   final List<String> _filters = [
     'All',
@@ -94,36 +42,31 @@ class _IconicMomentsScreenState extends State<IconicMomentsScreen> {
   Future<void> _loadData() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      
-      // Load user reaction set (records which emoji this user already reacted to)
       final savedReactions = prefs.getStringList(_userReactionsKey) ?? [];
-      _userReactedKeys = savedReactions.toSet();
-
-      // Load student added moments (no default moments)
-      final raw = prefs.getString(_storageKey);
-      if (raw != null && raw.isNotEmpty) {
-        final decoded = jsonDecode(raw) as List;
+      if (mounted) {
         setState(() {
-          _moments = decoded.map((e) => IconicMoment.fromMap(e)).toList();
+          _userReactedKeys = savedReactions.toSet();
         });
-      } else {
+      }
+    } catch (_) {}
+
+    // First, sync cloud moments (which falls back to local immediately if needed)
+    await _syncCloud();
+  }
+
+  Future<void> _syncCloud() async {
+    if (mounted) setState(() => _isSyncing = true);
+    try {
+      final moments = await IconicMomentsService.getMoments();
+      if (mounted) {
         setState(() {
-          _moments = [];
+          _moments = moments;
+          _isSyncing = false;
         });
       }
     } catch (_) {
-      setState(() {
-        _moments = [];
-      });
+      if (mounted) setState(() => _isSyncing = false);
     }
-  }
-
-  Future<void> _saveMoments() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final encoded = jsonEncode(_moments.map((e) => e.toMap()).toList());
-      await prefs.setString(_storageKey, encoded);
-    } catch (_) {}
   }
 
   Future<void> _saveUserReactions() async {
@@ -154,8 +97,8 @@ class _IconicMomentsScreenState extends State<IconicMomentsScreen> {
     });
 
     HapticFeedback.lightImpact();
-    _saveMoments();
     _saveUserReactions();
+    IconicMomentsService.reactToMoment(moment.id, emoji);
   }
 
   void _showShareMomentDialog() {
@@ -454,10 +397,18 @@ class _IconicMomentsScreenState extends State<IconicMomentsScreen> {
                           setState(() {
                             _moments.insert(0, newMoment);
                           });
-                          _saveMoments();
 
                           Navigator.pop(modalCtx);
                           HapticFeedback.mediumImpact();
+
+                          // Add moment to cloud and sync
+                          IconicMomentsService.addMoment(newMoment).then((updated) {
+                            if (mounted) {
+                              setState(() {
+                                _moments = updated;
+                              });
+                            }
+                          });
 
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
@@ -525,6 +476,22 @@ class _IconicMomentsScreenState extends State<IconicMomentsScreen> {
           ),
         ),
         centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: 'Sync with all students',
+            icon: _isSyncing
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Color(0xFFFCD34D),
+                    ),
+                  )
+                : const Icon(Icons.sync_rounded, color: Colors.white),
+            onPressed: _syncCloud,
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showShareMomentDialog,
@@ -537,7 +504,11 @@ class _IconicMomentsScreenState extends State<IconicMomentsScreen> {
           style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 13),
         ),
       ),
-      body: CustomScrollView(
+      body: RefreshIndicator(
+        onRefresh: _syncCloud,
+        color: const Color(0xFF8B1E3F),
+        backgroundColor: Colors.white,
+        child: CustomScrollView(
         physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
         slivers: [
           // Top Hero Card with Share Option
@@ -755,8 +726,9 @@ class _IconicMomentsScreenState extends State<IconicMomentsScreen> {
             ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildMomentCard(IconicMoment moment) {
     return Container(
