@@ -260,18 +260,25 @@ class _PeopleScreenState extends State<PeopleScreen> with SingleTickerProviderSt
         ),
         centerTitle: true,
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(50),
+          preferredSize: const Size.fromHeight(62),
           child: Container(
-            height: 50,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            margin: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            height: 48,
+            padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: AppColors.primaryDark,
-              border: Border(
-                bottom: BorderSide(
-                  color: AppColors.roseGold.withAlpha(90),
-                  width: 1.0,
-                ),
+              color: const Color(0xFF38081A),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(
+                color: const Color(0xFFFCD34D),
+                width: 1.6,
               ),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.black38,
+                  blurRadius: 8,
+                  offset: Offset(0, 3),
+                ),
+              ],
             ),
             child: TabBar(
               controller: _tabController,
@@ -279,23 +286,54 @@ class _PeopleScreenState extends State<PeopleScreen> with SingleTickerProviderSt
               indicatorSize: TabBarIndicatorSize.tab,
               dividerColor: Colors.transparent,
               indicator: BoxDecoration(
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(24),
                 color: Colors.white,
                 boxShadow: const [
                   BoxShadow(
                     color: Colors.black26,
-                    blurRadius: 8,
+                    blurRadius: 6,
                     offset: Offset(0, 2),
                   ),
                 ],
               ),
-              labelColor: AppColors.primary,
+              labelColor: const Color(0xFF6B1124),
               unselectedLabelColor: Colors.white,
-              labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 13),
-              unselectedLabelStyle: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 13),
+              labelStyle: GoogleFonts.poppins(
+                fontWeight: FontWeight.w800,
+                fontSize: 13,
+                letterSpacing: 0.2,
+              ),
+              unselectedLabelStyle: GoogleFonts.poppins(
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
               tabs: const [
-                Tab(text: "Teachers & Mentors"),
-                Tab(text: "Alumni Network"),
+                Tab(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.school_rounded, size: 17),
+                        SizedBox(width: 6),
+                        Text("Teachers & Mentors"),
+                      ],
+                    ),
+                  ),
+                ),
+                Tab(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.people_alt_rounded, size: 17),
+                        SizedBox(width: 6),
+                        Text("Alumni Network"),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
