@@ -67,23 +67,45 @@ class IconicMomentsService {
 
   /// Fetch moments from Cloud with local fallback & merge
   static Future<List<IconicMoment>> getMoments() async {
-    List<IconicMoment> localMoments = await _loadLocalMoments();
+    List<IconicMoment> localMoments = await loadLocalMoments();
     try {
       final res = await http
           .get(Uri.parse(cloudApiUrl))
-          .timeout(const Duration(seconds: 6));
+          .timeout(const Duration(seconds: 12));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body) as Map<String, dynamic>;
         final innerData = data['data'] as Map<String, dynamic>?;
         if (innerData != null && innerData['momentsJson'] != null) {
-          final momentsRaw =
-              jsonDecode(innerData['momentsJson'] as String) as List;
+          final raw = innerData['momentsJson'];
+          List<dynamic> momentsRaw = [];
+          if (raw is String) {
+            try {
+              final decoded = jsonDecode(raw);
+              if (decoded is List) {
+                momentsRaw = decoded;
+              } else if (decoded is Map<String, dynamic>) {
+                momentsRaw = [decoded];
+              }
+            } catch (_) {}
+          } else if (raw is List) {
+            momentsRaw = raw;
+          }
+
           final cloudMoments = momentsRaw
-              .map((e) => IconicMoment.fromMap(e as Map<String, dynamic>))
+              .whereType<Map<String, dynamic>>()
+              .map((e) => IconicMoment.fromMap(e))
               .toList();
 
           final merged = _mergeMoments(localMoments, cloudMoments);
-          await _saveLocalMoments(merged);
+          await saveLocalMoments(merged);
+
+          // If local has moments that cloud does not have yet, push merged back to cloud!
+          final cloudIds = cloudMoments.map((m) => m.id).toSet();
+          final hasUnsyncedLocal = localMoments.any((m) => !cloudIds.contains(m.id));
+          if (hasUnsyncedLocal) {
+            _uploadToCloud(merged);
+          }
+
           return merged;
         }
       }
@@ -95,32 +117,46 @@ class IconicMomentsService {
 
   /// Add a new student moment to Cloud & Local
   static Future<List<IconicMoment>> addMoment(IconicMoment newMoment) async {
-    final currentLocal = await _loadLocalMoments();
+    final currentLocal = await loadLocalMoments();
     final updated = [
       newMoment,
       ...currentLocal.where((m) => m.id != newMoment.id)
     ];
-    await _saveLocalMoments(updated);
+    await saveLocalMoments(updated);
 
     try {
       final cloudRes = await http
           .get(Uri.parse(cloudApiUrl))
-          .timeout(const Duration(seconds: 6));
+          .timeout(const Duration(seconds: 12));
       List<IconicMoment> cloudMoments = [];
       if (cloudRes.statusCode == 200) {
         final data = jsonDecode(cloudRes.body) as Map<String, dynamic>;
         final innerData = data['data'] as Map<String, dynamic>?;
         if (innerData != null && innerData['momentsJson'] != null) {
-          final momentsRaw =
-              jsonDecode(innerData['momentsJson'] as String) as List;
+          final raw = innerData['momentsJson'];
+          List<dynamic> momentsRaw = [];
+          if (raw is String) {
+            try {
+              final decoded = jsonDecode(raw);
+              if (decoded is List) {
+                momentsRaw = decoded;
+              } else if (decoded is Map<String, dynamic>) {
+                momentsRaw = [decoded];
+              }
+            } catch (_) {}
+          } else if (raw is List) {
+            momentsRaw = raw;
+          }
+
           cloudMoments = momentsRaw
-              .map((e) => IconicMoment.fromMap(e as Map<String, dynamic>))
+              .whereType<Map<String, dynamic>>()
+              .map((e) => IconicMoment.fromMap(e))
               .toList();
         }
       }
       final merged = _mergeMoments(updated, cloudMoments);
       await _uploadToCloud(merged);
-      await _saveLocalMoments(merged);
+      await saveLocalMoments(merged);
       return merged;
     } catch (e) {
       debugPrint('[MDRS] Error uploading new moment to cloud: $e');
@@ -130,28 +166,42 @@ class IconicMomentsService {
 
   /// React to a moment with an emoji
   static Future<void> reactToMoment(String momentId, String emoji) async {
-    final current = await _loadLocalMoments();
+    final current = await loadLocalMoments();
     for (final m in current) {
       if (m.id == momentId) {
         m.reactions[emoji] = (m.reactions[emoji] ?? 0) + 1;
         break;
       }
     }
-    await _saveLocalMoments(current);
+    await saveLocalMoments(current);
 
     try {
       final cloudRes = await http
           .get(Uri.parse(cloudApiUrl))
-          .timeout(const Duration(seconds: 6));
+          .timeout(const Duration(seconds: 12));
       List<IconicMoment> cloudMoments = [];
       if (cloudRes.statusCode == 200) {
         final data = jsonDecode(cloudRes.body) as Map<String, dynamic>;
         final innerData = data['data'] as Map<String, dynamic>?;
         if (innerData != null && innerData['momentsJson'] != null) {
-          final momentsRaw =
-              jsonDecode(innerData['momentsJson'] as String) as List;
+          final raw = innerData['momentsJson'];
+          List<dynamic> momentsRaw = [];
+          if (raw is String) {
+            try {
+              final decoded = jsonDecode(raw);
+              if (decoded is List) {
+                momentsRaw = decoded;
+              } else if (decoded is Map<String, dynamic>) {
+                momentsRaw = [decoded];
+              }
+            } catch (_) {}
+          } else if (raw is List) {
+            momentsRaw = raw;
+          }
+
           cloudMoments = momentsRaw
-              .map((e) => IconicMoment.fromMap(e as Map<String, dynamic>))
+              .whereType<Map<String, dynamic>>()
+              .map((e) => IconicMoment.fromMap(e))
               .toList();
         }
       }
@@ -162,21 +212,27 @@ class IconicMomentsService {
     }
   }
 
-  static Future<void> _uploadToCloud(List<IconicMoment> moments) async {
-    final payload = {
-      'name': 'MDRS_ICONIC_MOMENTS_STUDENT_FEED_V1',
-      'data': {
-        'momentsJson': jsonEncode(moments.map((m) => m.toMap()).toList()),
-        'updatedAt': DateTime.now().toIso8601String(),
-      }
-    };
-    await http
-        .put(
-          Uri.parse(cloudApiUrl),
-          headers: {'Content-Type': 'application/json'},
-          body: jsonEncode(payload),
-        )
-        .timeout(const Duration(seconds: 8));
+  static Future<bool> _uploadToCloud(List<IconicMoment> moments) async {
+    try {
+      final payload = {
+        'name': 'MDRS_ICONIC_MOMENTS_STUDENT_FEED_V1',
+        'data': {
+          'momentsJson': jsonEncode(moments.map((m) => m.toMap()).toList()),
+          'updatedAt': DateTime.now().toIso8601String(),
+        }
+      };
+      final res = await http
+          .put(
+            Uri.parse(cloudApiUrl),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode(payload),
+          )
+          .timeout(const Duration(seconds: 12));
+      return res.statusCode == 200;
+    } catch (e) {
+      debugPrint('[MDRS] Error uploading to cloud: $e');
+      return false;
+    }
   }
 
   static List<IconicMoment> _mergeMoments(
@@ -211,10 +267,12 @@ class IconicMomentsService {
       }
     }
 
-    return map.values.toList();
+    final list = map.values.toList();
+    list.sort((a, b) => b.id.compareTo(a.id));
+    return list;
   }
 
-  static Future<List<IconicMoment>> _loadLocalMoments() async {
+  static Future<List<IconicMoment>> loadLocalMoments() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(localStorageKey);
@@ -228,7 +286,7 @@ class IconicMomentsService {
     return [];
   }
 
-  static Future<void> _saveLocalMoments(List<IconicMoment> moments) async {
+  static Future<void> saveLocalMoments(List<IconicMoment> moments) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(

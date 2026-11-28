@@ -13,7 +13,8 @@ class IconicMomentsScreen extends StatefulWidget {
   State<IconicMomentsScreen> createState() => _IconicMomentsScreenState();
 }
 
-class _IconicMomentsScreenState extends State<IconicMomentsScreen> {
+class _IconicMomentsScreenState extends State<IconicMomentsScreen>
+    with WidgetsBindingObserver {
   static const String _userReactionsKey = 'mdrs_user_reacted_emojis_v3';
 
   List<IconicMoment> _moments = [];
@@ -36,7 +37,21 @@ class _IconicMomentsScreenState extends State<IconicMomentsScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadData();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _syncCloud();
+    }
   }
 
   Future<void> _loadData() async {
@@ -50,7 +65,15 @@ class _IconicMomentsScreenState extends State<IconicMomentsScreen> {
       }
     } catch (_) {}
 
-    // First, sync cloud moments (which falls back to local immediately if needed)
+    // 1. Immediately display local moments so there is 0 delay
+    final local = await IconicMomentsService.loadLocalMoments();
+    if (mounted && local.isNotEmpty) {
+      setState(() {
+        _moments = local;
+      });
+    }
+
+    // 2. Fetch and merge cloud moments in background
     await _syncCloud();
   }
 
