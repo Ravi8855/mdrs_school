@@ -99,10 +99,11 @@ class IconicMomentsService {
           final merged = _mergeMoments(localMoments, cloudMoments);
           await saveLocalMoments(merged);
 
-          // If local has moments that cloud does not have yet, push merged back to cloud!
+          // If local has moments that cloud does not have yet, or cloud has duplicates, push merged back to cloud!
           final cloudIds = cloudMoments.map((m) => m.id).toSet();
           final hasUnsyncedLocal = localMoments.any((m) => !cloudIds.contains(m.id));
-          if (hasUnsyncedLocal) {
+          final cloudNeedsCleanup = cloudMoments.length != merged.length;
+          if (hasUnsyncedLocal || cloudNeedsCleanup) {
             _uploadToCloud(merged);
           }
 
