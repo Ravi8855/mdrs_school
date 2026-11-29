@@ -1,4 +1,4 @@
-import 'dart:convert';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -34,15 +34,24 @@ class _IconicMomentsScreenState extends State<IconicMomentsScreen>
     'Pranks',
   ];
 
+  Timer? _autoSyncTimer;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _loadData();
+    // Auto-sync every 6 seconds so shared moments from other students appear automatically
+    _autoSyncTimer = Timer.periodic(const Duration(seconds: 6), (_) {
+      if (mounted) {
+        _syncCloud(isSilent: true);
+      }
+    });
   }
 
   @override
   void dispose() {
+    _autoSyncTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -77,18 +86,18 @@ class _IconicMomentsScreenState extends State<IconicMomentsScreen>
     await _syncCloud();
   }
 
-  Future<void> _syncCloud() async {
-    if (mounted) setState(() => _isSyncing = true);
+  Future<void> _syncCloud({bool isSilent = false}) async {
+    if (!isSilent && mounted) setState(() => _isSyncing = true);
     try {
       final moments = await IconicMomentsService.getMoments();
       if (mounted) {
         setState(() {
           _moments = moments;
-          _isSyncing = false;
+          if (!isSilent) _isSyncing = false;
         });
       }
     } catch (_) {
-      if (mounted) setState(() => _isSyncing = false);
+      if (!isSilent && mounted) setState(() => _isSyncing = false);
     }
   }
 
@@ -477,9 +486,11 @@ class _IconicMomentsScreenState extends State<IconicMomentsScreen>
   List<IconicMoment> get _filteredMoments {
     if (_selectedFilter == 'All') return _moments;
     if (['2013', '2014', '2015', '2016', '2017'].contains(_selectedFilter)) {
-      return _moments.where((m) => m.batch == _selectedFilter).toList();
+      return _moments.where((m) => m.batch.contains(_selectedFilter)).toList();
     }
-    return _moments.where((m) => m.category.toLowerCase() == _selectedFilter.toLowerCase()).toList();
+    return _moments
+        .where((m) => m.category.toLowerCase() == _selectedFilter.toLowerCase())
+        .toList();
   }
 
   @override

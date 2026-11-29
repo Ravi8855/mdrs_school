@@ -534,7 +534,7 @@ class StudentZoneService {
           batch: '2015',
           category: StudentCategory.backbencher,
           tag: 'Aviation Chief & Pilot',
-          badge: '✈️ 50-Meter Flight Ace',
+          badge: 'Hunter',
           rankOrDetail: 'Aerodynamics Master',
           image: 'assets/images/Jattappa.jpeg',
           description:
@@ -546,7 +546,7 @@ class StudentZoneService {
           batch: '2015',
           category: StudentCategory.backbencher,
           tag: 'Staff Bell Impersonator',
-          badge: '🎭 Mimicry Queen',
+          badge: ' Confusing everyone ',
           rankOrDetail: 'Paramedical & B.Sc CBZ',
           image: 'assets/images/Chaitra.jpeg',
           description:

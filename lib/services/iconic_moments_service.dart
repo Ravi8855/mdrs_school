@@ -65,13 +65,26 @@ class IconicMomentsService {
       'https://api.restful-api.dev/objects/$cloudObjectId';
   static const String localStorageKey = 'mdrs_iconic_moments_students_v3';
 
+  static const Map<String, String> _headers = {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'Cache-Control': 'no-cache, no-store, must-revalidate',
+    'Pragma': 'no-cache',
+    'User-Agent':
+        'Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+  };
+
+  static Uri _getEndpoint() {
+    return Uri.parse('$cloudApiUrl?t=${DateTime.now().millisecondsSinceEpoch}');
+  }
+
   /// Fetch moments from Cloud with local fallback & merge
   static Future<List<IconicMoment>> getMoments() async {
     List<IconicMoment> localMoments = await loadLocalMoments();
     try {
       final res = await http
-          .get(Uri.parse(cloudApiUrl))
-          .timeout(const Duration(seconds: 12));
+          .get(_getEndpoint(), headers: _headers)
+          .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body) as Map<String, dynamic>;
         final innerData = data['data'] as Map<String, dynamic>?;
@@ -119,16 +132,13 @@ class IconicMomentsService {
   /// Add a new student moment to Cloud & Local
   static Future<List<IconicMoment>> addMoment(IconicMoment newMoment) async {
     final currentLocal = await loadLocalMoments();
-    final updated = [
-      newMoment,
-      ...currentLocal.where((m) => m.id != newMoment.id)
-    ];
+    final updated = _mergeMoments([newMoment, ...currentLocal], []);
     await saveLocalMoments(updated);
 
     try {
       final cloudRes = await http
-          .get(Uri.parse(cloudApiUrl))
-          .timeout(const Duration(seconds: 12));
+          .get(_getEndpoint(), headers: _headers)
+          .timeout(const Duration(seconds: 10));
       List<IconicMoment> cloudMoments = [];
       if (cloudRes.statusCode == 200) {
         final data = jsonDecode(cloudRes.body) as Map<String, dynamic>;
@@ -161,6 +171,8 @@ class IconicMomentsService {
       return merged;
     } catch (e) {
       debugPrint('[MDRS] Error uploading new moment to cloud: $e');
+      // Retry uploading directly in background
+      _uploadToCloud(updated);
     }
     return updated;
   }
@@ -178,8 +190,8 @@ class IconicMomentsService {
 
     try {
       final cloudRes = await http
-          .get(Uri.parse(cloudApiUrl))
-          .timeout(const Duration(seconds: 12));
+          .get(_getEndpoint(), headers: _headers)
+          .timeout(const Duration(seconds: 10));
       List<IconicMoment> cloudMoments = [];
       if (cloudRes.statusCode == 200) {
         final data = jsonDecode(cloudRes.body) as Map<String, dynamic>;
@@ -214,26 +226,33 @@ class IconicMomentsService {
   }
 
   static Future<bool> _uploadToCloud(List<IconicMoment> moments) async {
-    try {
-      final payload = {
-        'name': 'MDRS_ICONIC_MOMENTS_STUDENT_FEED_V1',
-        'data': {
-          'momentsJson': jsonEncode(moments.map((m) => m.toMap()).toList()),
-          'updatedAt': DateTime.now().toIso8601String(),
+    for (int attempt = 1; attempt <= 3; attempt++) {
+      try {
+        final payload = {
+          'name': 'MDRS_ICONIC_MOMENTS_STUDENT_FEED_V1',
+          'data': {
+            'momentsJson': jsonEncode(moments.map((m) => m.toMap()).toList()),
+            'updatedAt': DateTime.now().toIso8601String(),
+          }
+        };
+        final res = await http
+            .put(
+              Uri.parse(cloudApiUrl),
+              headers: _headers,
+              body: jsonEncode(payload),
+            )
+            .timeout(const Duration(seconds: 10));
+        if (res.statusCode == 200) {
+          return true;
         }
-      };
-      final res = await http
-          .put(
-            Uri.parse(cloudApiUrl),
-            headers: {'Content-Type': 'application/json'},
-            body: jsonEncode(payload),
-          )
-          .timeout(const Duration(seconds: 12));
-      return res.statusCode == 200;
-    } catch (e) {
-      debugPrint('[MDRS] Error uploading to cloud: $e');
-      return false;
+      } catch (e) {
+        debugPrint('[MDRS] Attempt $attempt failed uploading to cloud: $e');
+        if (attempt < 3) {
+          await Future.delayed(Duration(milliseconds: 400 * attempt));
+        }
+      }
     }
+    return false;
   }
 
   static List<IconicMoment> _mergeMoments(
@@ -271,17 +290,69 @@ class IconicMomentsService {
     final list = map.values.toList();
     list.sort((a, b) => b.id.compareTo(a.id));
 
-    // Deduplicate moments by same student and note/story
+    // Deduplicate moments by same student, title signature, or story content
     final List<IconicMoment> deduplicated = [];
-    final Set<String> seenNotes = {};
+    final Set<String> seenKeys = {};
+
     for (final m in list) {
       if (m.id == 'moment_1795874507318') continue;
+
+      final normName = m.studentName.trim().toLowerCase();
+      final cleanTitle = m.title.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
       final cleanStory = m.story.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
-      final key = '${m.studentName.trim().toLowerCase()}_$cleanStory';
-      if (!seenNotes.contains(key)) {
-        seenNotes.add(key);
-        deduplicated.add(m);
+
+      // Key 1: exact student + title (e.g. "ravi_akkaforallagedoesntmatter")
+      final titleKey = '${normName}_$cleanTitle';
+
+      // Key 2: exact student + story signature
+      final storyKey = '${normName}_$cleanStory';
+
+      // Key 3: specific Akka note duplicate detection
+      final isAkkaNote = normName.contains('ravi') &&
+          (cleanTitle.contains('akka') || cleanStory.contains('akka'));
+      final akkaKey = isAkkaNote ? 'ravi_akka_note_singleton' : null;
+
+      if (seenKeys.contains(titleKey) ||
+          seenKeys.contains(storyKey) ||
+          (akkaKey != null && seenKeys.contains(akkaKey))) {
+        // Merge reactions into the existing one
+        final index = deduplicated.indexWhere((existing) =>
+            (akkaKey != null &&
+                existing.studentName.trim().toLowerCase().contains('ravi') &&
+                (existing.title.toLowerCase().contains('akka') ||
+                    existing.story.toLowerCase().contains('akka'))) ||
+            '${existing.studentName.trim().toLowerCase()}_${existing.title.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '')}' ==
+                titleKey ||
+            '${existing.studentName.trim().toLowerCase()}_${existing.story.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '')}' ==
+                storyKey);
+
+        if (index != -1) {
+          final target = deduplicated[index];
+          final Map<String, int> mergedReactions = {};
+          for (final emoji in IconicMoment.reactionEmojis) {
+            final tCount = target.reactions[emoji] ?? 0;
+            final mCount = m.reactions[emoji] ?? 0;
+            mergedReactions[emoji] = tCount > mCount ? tCount : mCount;
+          }
+          // Preserve the best formatted card
+          deduplicated[index] = IconicMoment(
+            id: target.id,
+            studentName: target.studentName,
+            batch: target.batch,
+            title: target.title.length >= m.title.length ? target.title : m.title,
+            story: target.story.length >= m.story.length ? target.story : m.story,
+            category: target.category,
+            badgeEmoji: target.badgeEmoji,
+            reactions: mergedReactions,
+          );
+        }
+        continue;
       }
+
+      seenKeys.add(titleKey);
+      seenKeys.add(storyKey);
+      if (akkaKey != null) seenKeys.add(akkaKey);
+      deduplicated.add(m);
     }
     return deduplicated;
   }
@@ -292,9 +363,14 @@ class IconicMomentsService {
       final raw = prefs.getString(localStorageKey);
       if (raw != null && raw.isNotEmpty) {
         final decoded = jsonDecode(raw) as List;
-        return decoded
+        final list = decoded
             .map((e) => IconicMoment.fromMap(e as Map<String, dynamic>))
             .toList();
+        final deduplicated = _mergeMoments(list, []);
+        if (deduplicated.length != list.length) {
+          await saveLocalMoments(deduplicated);
+        }
+        return deduplicated;
       }
     } catch (_) {}
     return [];
