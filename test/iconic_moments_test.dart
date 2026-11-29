@@ -20,10 +20,8 @@ void main() {
     final momentsJson = (data['data'] as Map<String, dynamic>)['momentsJson'] as String;
     final moments = jsonDecode(momentsJson) as List;
 
-    print('Fetched ${moments.length} moments from cloud:');
-    for (var m in moments) {
-      print('- ${m['studentName']} (${m['batch']}): "${m['title']}" - ${m['story']}');
-    }
+    // Verify fetched moments
+    expect(moments, isNotEmpty);
 
     final hasSunil = moments.any((m) => m['studentName'] == 'Sunil');
     final hasRavi = moments.any((m) => m['studentName'] == 'Ravi');

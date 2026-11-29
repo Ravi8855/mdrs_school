@@ -32,6 +32,22 @@ class SupabaseService {
 
   static bool get isConfigured => _initialized && _client != null;
 
+  static SupabaseClient? get client =>
+      _client ?? (Supabase.instance.isInitialized ? Supabase.instance.client : null);
+
+  static User? get currentUser => client?.auth.currentUser;
+
+  static String? get currentUserId => client?.auth.currentUser?.id;
+
+  static String get currentSchoolId {
+    final metaSchool = currentUser?.userMetadata?['school_id'] ??
+        currentUser?.appMetadata['school_id'];
+    if (metaSchool != null && metaSchool.toString().isNotEmpty) {
+      return metaSchool.toString();
+    }
+    return 'mdrs_dorigudda';
+  }
+
   // Leaderboard
   static Future<List<LeaderboardEntry>> getLeaderboard() async {
     if (isConfigured) {
