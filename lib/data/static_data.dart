@@ -181,6 +181,7 @@ class StaticData {
     AlumniMember(
       name: "Chaitra",
       qual: "Paramedical & B.Sc CBZ Degree",
+      location: "Shahapur",
       image: "assets/images/Chaitra.jpeg",
     ),
     AlumniMember(
