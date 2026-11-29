@@ -80,6 +80,7 @@ class AlumniMember {
   final String? qualification;
   final String? collegeUniversity;
   final String? location;
+  final String? working;
   final String image;
 
   const AlumniMember({
@@ -88,6 +89,7 @@ class AlumniMember {
     this.qualification,
     this.collegeUniversity,
     this.location,
+    this.working,
     required this.image,
   });
 }

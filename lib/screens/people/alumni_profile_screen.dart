@@ -396,6 +396,22 @@ class AlumniProfileScreen extends StatelessWidget {
                     ),
                   ),
 
+                  // Card 0: Working / Profession (if available)
+                  if (member.working != null && member.working!.trim().isNotEmpty) ...[
+                    _buildDetailTile(
+                      icon: Icons.work_rounded,
+                      iconGradient: const [Color(0xFF0D9488), Color(0xFF0F766E)],
+                      title: "Current Profession / Working",
+                      primaryValue: member.working!,
+                      subtitle: member.location != null
+                          ? "Working in ${member.location}"
+                          : "Professional Career",
+                      badgeText: "Working",
+                      badgeColor: const Color(0xFF14B8A6),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+
                   // Card 1: Higher Education & Degree
                   _buildDetailTile(
                     icon: Icons.menu_book_rounded,
@@ -415,7 +431,9 @@ class AlumniProfileScreen extends StatelessWidget {
                     iconGradient: const [Color(0xFFF43F5E), Color(0xFFBE123C)],
                     title: "Current Location / Base",
                     primaryValue: locationDisplay,
-                    subtitle: "Active Alumni Hub in Karnataka",
+                    subtitle: member.location != null
+                        ? "Active in ${member.location}"
+                        : "Active Alumni Hub",
                     badgeText: "Location",
                     badgeColor: const Color(0xFFF43F5E),
                   ),

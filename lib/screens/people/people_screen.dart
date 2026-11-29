@@ -661,14 +661,36 @@ class _PeopleScreenState extends State<PeopleScreen> with SingleTickerProviderSt
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(
-                              m.qual,
-                              style: GoogleFonts.poppins(
-                                color: AppColors.primary,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
+                            if (m.working != null) ...[
+                              Text(
+                                m.working!,
+                                style: GoogleFonts.poppins(
+                                  color: AppColors.primary,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                            ),
+                              if (m.qualification != null) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  m.qualification!,
+                                  style: GoogleFonts.poppins(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ] else ...[
+                              Text(
+                                m.qual,
+                                style: GoogleFonts.poppins(
+                                  color: AppColors.primary,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
                             if (m.collegeUniversity != null) ...[
                               const SizedBox(height: 4),
                               Text(

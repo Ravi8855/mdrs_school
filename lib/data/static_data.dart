@@ -112,10 +112,11 @@ class StaticData {
     ),
     AlumniMember(
       name: "Ravi",
-      qual: "Engineering (CSE) in Mysore",
+      qual: "Software Engineer",
       qualification: "Engineering (CSE)",
       collegeUniversity: "VTU Mysore",
-      location: "Mysore",
+      location: "Pune",
+      working: "Software Engineer",
       image: "assets/images/Ravi.png",
     ),
     AlumniMember(
