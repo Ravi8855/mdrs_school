@@ -81,7 +81,7 @@ class _FarewellShirtScreenState extends State<FarewellShirtScreen>
       photo: 'assets/images/Shweta.jpg',
       roleOrBatch: 'Batch 2017 • Roll 28',
       message:
-          'Our 5:30 AM hot water bucket sprints & blanket gossips! Never forget 10th standard SSLC study nights. Best friends forever! 💕',
+          "Local girl by location, hostel girl by emotion! 😂",
       markerColor: const Color(0xFFBE185D), // Deep Rose Pink
       rotation: -0.03,
       doodle: '💖',
@@ -94,7 +94,7 @@ class _FarewellShirtScreenState extends State<FarewellShirtScreen>
       photo: 'assets/images/Chaitra.jpeg',
       roleOrBatch: 'Batch 2017 • Roll 09',
       message:
-          'Sharing home snacks from the trunk box before prayer bell! You always saved the last Laddoo for me. Love you Sakhi! ✨',
+          'Sharing home snacks from the trunk box before prayer bell! You always saved the last Laddoo for me ✨',
       markerColor: const Color(0xFF7C3AED), // Purple
       rotation: 0.04,
       doodle: '✨',
@@ -120,7 +120,7 @@ class _FarewellShirtScreenState extends State<FarewellShirtScreen>
       photo: 'assets/images/Umashree.jpg',
       roleOrBatch: 'Batch 2017 • Roll 36',
       message:
-          'Dining hall laughs with Laxmi Aunty’s sweet smiles! Stay the kindest soul always. Remember MDRS days! 👭',
+          'Crazy girls, crazier memories!👭',
       markerColor: const Color(0xFF047857), // Emerald Green
       rotation: 0.03,
       doodle: '🎀',
