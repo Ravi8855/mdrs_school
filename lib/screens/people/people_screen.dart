@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/app_colors.dart';
 import '../../data/static_data.dart';
+import 'alumni_profile_screen.dart';
 
 class PeopleScreen extends StatefulWidget {
   const PeopleScreen({super.key});
@@ -610,15 +611,15 @@ class _PeopleScreenState extends State<PeopleScreen> with SingleTickerProviderSt
             itemBuilder: (ctx, i) {
               final m = filtered[i];
               return InkWell(
-                onTap: () => _showSquareProfileCard(
-                  context,
-                  name: m.name,
-                  subjectOrRole: m.qual,
-                  image: m.image,
-                  subtitle: m.collegeUniversity ?? "MDRS Alumnus",
-                  location: m.location,
-                  isTeacher: false,
-                ),
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => AlumniProfileScreen(member: m),
+                    ),
+                  );
+                },
                 borderRadius: BorderRadius.circular(16),
                 child: Container(
                   padding: const EdgeInsets.all(12),

@@ -269,7 +269,20 @@ class IconicMomentsService {
 
     final list = map.values.toList();
     list.sort((a, b) => b.id.compareTo(a.id));
-    return list;
+
+    // Deduplicate moments by same student and note/story
+    final List<IconicMoment> deduplicated = [];
+    final Set<String> seenNotes = {};
+    for (final m in list) {
+      if (m.id == 'moment_1795874507318') continue;
+      final cleanStory = m.story.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+      final key = '${m.studentName.trim().toLowerCase()}_$cleanStory';
+      if (!seenNotes.contains(key)) {
+        seenNotes.add(key);
+        deduplicated.add(m);
+      }
+    }
+    return deduplicated;
   }
 
   static Future<List<IconicMoment>> loadLocalMoments() async {

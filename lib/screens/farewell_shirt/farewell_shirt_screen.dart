@@ -163,7 +163,7 @@ class _FarewellShirtScreenState extends State<FarewellShirtScreen>
       photo: 'assets/images/Arun.jpeg',
       roleOrBatch: 'Kho-Kho Captain • Roll 04',
       message:
-          'Kho-Kho captain & ground hero! Scoring the winning point against Shahapur school will be remembered forever! 🏆',
+          'Studies were temporary, crush was permanent! 😂',
       markerColor: const Color(0xFF1E3A8A), // Deep Navy
       rotation: -0.03,
       doodle: '🏆',
@@ -176,7 +176,7 @@ class _FarewellShirtScreenState extends State<FarewellShirtScreen>
       photo: 'assets/images/Hrutik.jpeg',
       roleOrBatch: 'Backbencher • Roll 12',
       message:
-          'Sleeping in 8:00 AM morning prep class with open textbook! Master thought you were deep in contemplation! 😂',
+          'Born to play, forced to study! 😂',
       markerColor: const Color(0xFF0F766E), // Teal Green
       rotation: 0.04,
       doodle: '😴',
@@ -189,7 +189,7 @@ class _FarewellShirtScreenState extends State<FarewellShirtScreen>
       photo: 'assets/images/Ambadas.jpeg',
       roleOrBatch: 'Batch 2015 • Roll 02',
       message:
-          'First in line when 1:00 PM lunch bell rang! Who will share Sunday biryani gravy now? Miss you brother! 🍗',
+          "Teacher's favourite, students' biggest competition! 🍗",
       markerColor: const Color(0xFFB91C1C), // Crimson Red
       rotation: -0.04,
       doodle: '🍗',
@@ -254,7 +254,7 @@ class _FarewellShirtScreenState extends State<FarewellShirtScreen>
       photo: 'assets/images/Viresh.jpg',
       roleOrBatch: 'Class Monitor • Roll 40',
       message:
-          'Classroom monitor who wrote everyone’s name on the blackboard except his own gang! Legend! ⭐',
+          'No talent in studies, but a PhD in comedy!⭐',
       markerColor: const Color(0xFFC2410C), // Orange
       rotation: 0.02,
       doodle: '⭐',
