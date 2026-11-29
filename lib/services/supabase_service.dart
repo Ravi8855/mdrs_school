@@ -9,8 +9,14 @@ class SupabaseService {
   static bool _initialized = false;
 
   // Supabase keys from environment or config
-  static const String _supabaseUrl = String.fromEnvironment('SUPABASE_URL', defaultValue: '');
-  static const String _supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY', defaultValue: '');
+  static const String _supabaseUrl = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: 'https://rzctidqkprksrzrxewvn.supabase.co',
+  );
+  static const String _supabaseAnonKey = String.fromEnvironment(
+    'SUPABASE_ANON_KEY',
+    defaultValue: 'sb_publishable_yDthVFBaYvea9Bt-dgomPw_l8j22GEu',
+  );
 
   static Future<void> initialize() async {
     if (_supabaseUrl.isNotEmpty && _supabaseAnonKey.isNotEmpty) {
