@@ -424,7 +424,7 @@ class StudentZoneService {
           tag: 'M.Sc Forensic Science • Christ University',
           badge: '🔬 Forensic Scientist',
           rankOrDetail: '90%+ Board Exam',
-          image: 'assets/images/Ambika.jpeg',
+          image: 'https://raw.githubusercontent.com/Ravi8855/mdrs_school/main/assets/images/Ambika.jpeg',
           description:
               'Brilliant analytical mind in forensic science and chemistry. Maintained over 90% across board exams and regional science fairs.',
         ),

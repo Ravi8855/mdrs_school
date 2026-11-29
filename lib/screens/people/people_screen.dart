@@ -27,6 +27,41 @@ class _PeopleScreenState extends State<PeopleScreen> with SingleTickerProviderSt
     super.dispose();
   }
 
+  Widget _buildPersonImage(
+    String image, {
+    double? width,
+    double? height,
+    BoxFit fit = BoxFit.cover,
+    double iconSize = 24,
+  }) {
+    if (image.startsWith('http://') || image.startsWith('https://')) {
+      return Image.network(
+        image,
+        width: width,
+        height: height,
+        fit: fit,
+        errorBuilder: (context, error, stackTrace) => Container(
+          width: width,
+          height: height,
+          color: AppColors.surfaceElevated,
+          child: Icon(Icons.person, color: AppColors.primary, size: iconSize),
+        ),
+      );
+    }
+    return Image.asset(
+      image,
+      width: width,
+      height: height,
+      fit: fit,
+      errorBuilder: (context, error, stackTrace) => Container(
+        width: width,
+        height: height,
+        color: AppColors.surfaceElevated,
+        child: Icon(Icons.person, color: AppColors.primary, size: iconSize),
+      ),
+    );
+  }
+
   // Requirement 4: Professional Square Card Dialog
   void _showSquareProfileCard(
     BuildContext context, {
@@ -139,13 +174,10 @@ class _PeopleScreenState extends State<PeopleScreen> with SingleTickerProviderSt
                           ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(16),
-                            child: Image.asset(
+                            child: _buildPersonImage(
                               image,
                               fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) => Container(
-                                color: AppColors.surface,
-                                child: const Icon(Icons.person, color: AppColors.primary, size: 40),
-                              ),
+                              iconSize: 40,
                             ),
                           ),
                         ),
@@ -393,7 +425,7 @@ class _PeopleScreenState extends State<PeopleScreen> with SingleTickerProviderSt
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(
+                    child: _buildPersonImage(
                       p.image,
                       width: 70,
                       height: 80,
@@ -485,17 +517,11 @@ class _PeopleScreenState extends State<PeopleScreen> with SingleTickerProviderSt
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: Image.asset(
+                  child: _buildPersonImage(
                     t.image,
                     width: 60,
                     height: 60,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      width: 60,
-                      height: 60,
-                      color: AppColors.surfaceElevated,
-                      child: const Icon(Icons.person, color: AppColors.primary),
-                    ),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -613,17 +639,11 @@ class _PeopleScreenState extends State<PeopleScreen> with SingleTickerProviderSt
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(12),
-                        child: Image.asset(
+                        child: _buildPersonImage(
                           m.image,
                           width: 65,
                           height: 75,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Container(
-                            width: 65,
-                            height: 75,
-                            color: AppColors.surfaceElevated,
-                            child: const Icon(Icons.person, color: AppColors.primary),
-                          ),
                         ),
                       ),
                       const SizedBox(width: 14),

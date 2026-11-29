@@ -124,7 +124,7 @@ class StaticData {
       qualification: "Masters in Forensic Science",
       collegeUniversity: "Christ University",
       location: "Bangalore",
-      image: "assets/images/Ambika.jpeg",
+      image: "https://raw.githubusercontent.com/Ravi8855/mdrs_school/main/assets/images/Ambika.jpeg",
     ),
     AlumniMember(
       name: "Hrutik",
