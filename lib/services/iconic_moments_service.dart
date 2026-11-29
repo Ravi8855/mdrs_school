@@ -191,8 +191,11 @@ class IconicMomentsService {
   /// Fetch all published iconic moments belonging to the student's school.
   /// REMOVED: Incorrect current-user ID filters from the common feed.
   /// RLS policies in Supabase guarantee that students only see their own school's published moments.
+  /// Seamless dual-source sync: Supabase is primary; legacy REST endpoint & local cache provide resilient fallback & backward-compatibility.
   static Future<List<IconicMoment>> getMoments({String? schoolId}) async {
     final targetSchool = schoolId ?? SupabaseService.currentSchoolId;
+    List<IconicMoment> supabaseMoments = [];
+    bool supabaseSuccess = false;
 
     // 1. Primary backend: Supabase
     if (SupabaseService.isConfigured) {
@@ -206,23 +209,23 @@ class IconicMomentsService {
             .eq('is_published', true)
             .order('created_at', ascending: false);
 
-        final moments = (response as List)
+        supabaseMoments = (response as List)
             .map((e) => IconicMoment.fromMap(e as Map<String, dynamic>))
             .toList();
-
-        await saveLocalMoments(moments);
-        return moments;
+        supabaseSuccess = true;
       } catch (e) {
         debugPrint('[MDRS] Supabase iconic moments fetch error: $e');
       }
     }
 
-    // 2. Fallback cloud sync if Supabase is offline/unconfigured
-    List<IconicMoment> localMoments = await loadLocalMoments();
+    // 2. Fallback cloud sync from api.restful-api.dev
+    List<IconicMoment> cloudMoments = [];
     try {
       final res = await http
-          .get(Uri.parse('$cloudApiUrl?t=${DateTime.now().millisecondsSinceEpoch}'),
-              headers: _headers)
+          .get(
+            Uri.parse('$cloudApiUrl?t=${DateTime.now().millisecondsSinceEpoch}'),
+            headers: _headers,
+          )
           .timeout(const Duration(seconds: 8));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body) as Map<String, dynamic>;
@@ -243,24 +246,92 @@ class IconicMomentsService {
             momentsRaw = raw;
           }
 
-          final cloudMoments = momentsRaw
+          cloudMoments = momentsRaw
               .whereType<Map<String, dynamic>>()
               .map((e) => IconicMoment.fromMap(e))
               .toList();
-
-          final merged = _mergeMoments(localMoments, cloudMoments);
-          await saveLocalMoments(merged);
-          return merged;
         }
       }
     } catch (e) {
       debugPrint('[MDRS] Fallback cloud iconic moments fetch error: $e');
     }
-    return localMoments;
+
+    // 3. Merge Supabase moments with legacy cloud moments and local cache
+    final localMoments = await loadLocalMoments();
+    final mergedWithCloud = _mergeMoments(cloudMoments, localMoments);
+    final combined = _mergeMoments(supabaseMoments, mergedWithCloud);
+
+    await saveLocalMoments(combined);
+
+    // 4. Auto-bridge: If cloud has moments not yet in Supabase, auto-insert into Supabase
+    if (SupabaseService.isConfigured && supabaseSuccess) {
+      _autoMigrateMissingToSupabase(combined, supabaseMoments, targetSchool);
+    }
+
+    // 5. Also keep fallback cloud updated so legacy devices have the latest feed
+    if (cloudMoments.length < combined.length) {
+      _uploadToCloudFallback(combined);
+    }
+
+    return combined;
+  }
+
+  static void _autoMigrateMissingToSupabase(
+    List<IconicMoment> allMoments,
+    List<IconicMoment> supabaseMoments,
+    String schoolId,
+  ) {
+    if (!SupabaseService.isConfigured) return;
+    final client = SupabaseService.client!;
+
+    for (final moment in allMoments) {
+      final normName = moment.studentName.trim().toLowerCase();
+      final cleanTitle =
+          moment.title.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+      final cleanStory =
+          moment.story.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+
+      final alreadyInSupabase = supabaseMoments.any((sm) {
+        if (sm.id == moment.id) return true;
+        final sNormName = sm.studentName.trim().toLowerCase();
+        final sTitle =
+            sm.title.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+        final sStory =
+            sm.story.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+        return sNormName == normName &&
+            (sTitle == cleanTitle || sStory == cleanStory);
+      });
+
+      if (!alreadyInSupabase) {
+        client.from('iconic_moments').insert({
+          'school_id': schoolId,
+          if (moment.userId != null && moment.userId!.isNotEmpty)
+            'user_id': moment.userId,
+          'student_name': moment.studentName,
+          if (moment.studentAvatarUrl != null)
+            'student_avatar_url': moment.studentAvatarUrl,
+          'batch': moment.batch,
+          'category': moment.category,
+          'badge_emoji': moment.badgeEmoji,
+          'title': moment.title,
+          'story': moment.story,
+          if (moment.imageUrl != null) 'image_url': moment.imageUrl,
+          'reactions': moment.reactions,
+          'is_published': true,
+        }).then((_) {
+          debugPrint(
+              '[MDRS] Auto-migrated moment to Supabase: ${moment.studentName} - ${moment.title}');
+        }).catchError((err) {
+          debugPrint('[MDRS] Failed to auto-migrate moment to Supabase: $err');
+        });
+      }
+    }
   }
 
   /// Add a new student moment to the shared database
   static Future<IconicMoment> addMoment(IconicMoment newMoment) async {
+    IconicMoment created = newMoment;
+
     // 1. Supabase shared database
     if (SupabaseService.isConfigured) {
       try {
@@ -272,23 +343,22 @@ class IconicMomentsService {
             .select()
             .single();
 
-        final created = IconicMoment.fromMap(response);
-
-        // Update local cache
-        final local = await loadLocalMoments();
-        await saveLocalMoments([created, ...local.where((m) => m.id != created.id)]);
-        return created;
+        created = IconicMoment.fromMap(response);
       } catch (e) {
         debugPrint('[MDRS] Supabase iconic moment insert error: $e');
       }
     }
 
-    // 2. Fallback to local & cloud sync
-    final currentLocal = await loadLocalMoments();
-    final updated = _mergeMoments([newMoment, ...currentLocal], []);
+    // 2. Update local cache
+    final local = await loadLocalMoments();
+    final updated = _mergeMoments(
+        [created, ...local.where((m) => m.id != created.id)], []);
     await saveLocalMoments(updated);
+
+    // 3. Fallback cloud dual-write (so older app builds receive it too)
     _uploadToCloudFallback(updated);
-    return newMoment;
+
+    return created;
   }
 
   /// Update an existing moment (Only author can edit)
@@ -417,6 +487,9 @@ class IconicMomentsService {
       }
     }
     await saveLocalMoments(current);
+
+    // 3. Dual-sync to fallback cloud
+    _uploadToCloudFallback(current);
   }
 
   /// Subscribe to Supabase Realtime changes for iconic_moments
@@ -553,8 +626,14 @@ class IconicMomentsService {
             final mCount = m.reactions[emoji] ?? 0;
             mergedReactions[emoji] = tCount > mCount ? tCount : mCount;
           }
+          final bool isUuidTarget =
+              target.id.contains('-') && target.id.length >= 32;
+          final bool isUuidM = m.id.contains('-') && m.id.length >= 32;
+          final preferredId =
+              isUuidTarget ? target.id : (isUuidM ? m.id : target.id);
+
           deduplicated[index] = IconicMoment(
-            id: target.id,
+            id: preferredId,
             schoolId: target.schoolId,
             userId: target.userId ?? m.userId,
             studentName: target.studentName,
