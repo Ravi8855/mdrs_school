@@ -129,7 +129,7 @@ class StaticData {
     ),
     AlumniMember(
       name: "Hrutik",
-      qual: "Medical (BHMS) in Dharwad",
+      qual: "Sri Sathya Sai Homoeopathic Medical College Dharwad",
       qualification: "Medical (BHMS)",
       collegeUniversity: "Dharwad University",
       location: "Dharwad",
