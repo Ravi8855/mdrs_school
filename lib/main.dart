@@ -1,9 +1,9 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'core/app_colors.dart';
+import 'screens/intro/intro_screen.dart';
 import 'screens/main_shell.dart';
 import 'services/supabase_service.dart';
 
@@ -43,8 +43,84 @@ class AppScrollBehavior extends MaterialScrollBehavior {
       };
 }
 
-class MdrsApp extends StatelessWidget {
+class MdrsApp extends StatefulWidget {
   const MdrsApp({super.key});
+
+  @override
+  State<MdrsApp> createState() => _MdrsAppState();
+}
+
+class _MdrsAppState extends State<MdrsApp> {
+  bool _showIntro = true;
+
+  void _completeIntro() {
+    if (!mounted || !_showIntro) return;
+    setState(() => _showIntro = false);
+  }
+
+  Widget _wrapResponsiveShell(Widget child) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // If running on a wide desktop browser, render inside an elegant Rose Gold smartphone bezel
+        if (constraints.maxWidth > 550) {
+          return Scaffold(
+            backgroundColor: const Color(0xFFF5EBE6),
+            body: Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(vertical: 20),
+                width: 412,
+                decoration: BoxDecoration(
+                  color: AppColors.background,
+                  borderRadius: BorderRadius.circular(44),
+                  border: Border.all(
+                      color: AppColors.roseGold.withAlpha(160), width: 8),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withAlpha(45),
+                      blurRadius: 40,
+                      spreadRadius: 4,
+                      offset: const Offset(0, 16),
+                    ),
+                    BoxShadow(
+                      color: Colors.black.withAlpha(20),
+                      blurRadius: 18,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(36),
+                  child: Stack(
+                    children: [
+                      child,
+                      // Mobile speaker notch at top
+                      Positioned(
+                        top: 8,
+                        left: 0,
+                        right: 0,
+                        child: Center(
+                          child: Container(
+                            width: 72,
+                            height: 5,
+                            decoration: BoxDecoration(
+                              color: AppColors.roseGold.withAlpha(120),
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+        // Real mobile device: take full native screen
+        return child;
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,66 +170,20 @@ class MdrsApp extends StatelessWidget {
         ),
       ),
       builder: (context, child) {
-        return LayoutBuilder(
-          builder: (context, constraints) {
-            // If running on a wide desktop browser, render inside an elegant Rose Gold smartphone bezel
-            if (constraints.maxWidth > 550) {
-              return Scaffold(
-                backgroundColor: const Color(0xFFF5EBE6),
-                body: Center(
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(vertical: 20),
-                    width: 412,
-                    decoration: BoxDecoration(
-                      color: AppColors.background,
-                      borderRadius: BorderRadius.circular(44),
-                      border: Border.all(color: AppColors.roseGold.withAlpha(160), width: 8),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.withAlpha(45),
-                          blurRadius: 40,
-                          spreadRadius: 4,
-                          offset: const Offset(0, 16),
-                        ),
-                        BoxShadow(
-                          color: Colors.black.withAlpha(20),
-                          blurRadius: 18,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(36),
-                      child: Stack(
-                        children: [
-                          child ?? const SizedBox(),
-                          // Mobile speaker notch at top
-                          Positioned(
-                            top: 8,
-                            left: 0,
-                            right: 0,
-                            child: Center(
-                              child: Container(
-                                width: 72,
-                                height: 5,
-                                decoration: BoxDecoration(
-                                  color: AppColors.roseGold.withAlpha(120),
-                                  borderRadius: BorderRadius.circular(3),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+        final navChild = child ?? const SizedBox();
+        final content = !_showIntro
+            ? navChild
+            : Stack(
+                children: [
+                  navChild,
+                  Positioned.fill(
+                    child: IntroScreen(
+                      onCompleted: _completeIntro,
                     ),
                   ),
-                ),
+                ],
               );
-            }
-            // Real mobile device: take full native screen
-            return child ?? const SizedBox();
-          },
-        );
+        return _wrapResponsiveShell(content);
       },
       home: const MainShell(),
     );
