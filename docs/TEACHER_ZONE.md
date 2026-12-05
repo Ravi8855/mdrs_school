@@ -9,3 +9,5 @@ Dedicated visual tribute inside Interactive Features showcasing real MDRS Dorigu
 4. Honoring Mahatma Gandhi & Dr. B.R. Ambedkar (4:3)
 5. Teachers Together With India Map Rangoli (16:9)
 6. Indoor Jayanti Ceremony With Students (4:3)
+7. Courtyard Portrait Before Morning Speeches (4:3)
+8. Around the Tiered Flagpost & Floral Rangoli (4:3)
