@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -146,19 +147,9 @@ class CampusPhotoShowcaseScreen extends StatelessWidget {
                       children: [
                         Hero(
                           tag: '${title}_${moment.asset}',
-                          child: Image.asset(
-                            moment.asset,
+                          child: _AdaptiveCampusPhoto(
+                            assetPath: moment.asset,
                             fit: BoxFit.cover,
-                            alignment: Alignment.center,
-                            errorBuilder: (c, e, s) => Container(
-                              color: AppColors.blushPink,
-                              alignment: Alignment.center,
-                              child: const Icon(
-                                Icons.photo_rounded,
-                                color: AppColors.primary,
-                                size: 40,
-                              ),
-                            ),
                           ),
                         ),
                         Positioned(
@@ -327,8 +318,8 @@ class _CampusPhotoLightboxPageState extends State<CampusPhotoLightboxPage> {
                   child: InteractiveViewer(
                     minScale: 1.0,
                     maxScale: 4.0,
-                    child: Image.asset(
-                      item.asset,
+                    child: _AdaptiveCampusPhoto(
+                      assetPath: item.asset,
                       fit: BoxFit.contain,
                     ),
                   ),
@@ -374,6 +365,57 @@ class _CampusPhotoLightboxPageState extends State<CampusPhotoLightboxPage> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Loads local bundled photo when present (1.0.0+10+ APK), and seamlessly
+/// falls back to cached GitHub raw URL on OTA-patched 1.0.0+8 / 1.0.0+9 APKs.
+class _AdaptiveCampusPhoto extends StatelessWidget {
+  static const String _rawBaseUrl =
+      'https://raw.githubusercontent.com/Ravi8855/mdrs_school/main/';
+
+  final String assetPath;
+  final BoxFit fit;
+
+  const _AdaptiveCampusPhoto({
+    required this.assetPath,
+    required this.fit,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      assetPath,
+      fit: fit,
+      alignment: Alignment.center,
+      errorBuilder: (context, error, stackTrace) {
+        return CachedNetworkImage(
+          imageUrl: '$_rawBaseUrl$assetPath',
+          fit: fit,
+          placeholder: (context, url) => Container(
+            color: AppColors.blushPink,
+            alignment: Alignment.center,
+            child: const SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.2,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+          errorWidget: (context, url, err) => Container(
+            color: AppColors.blushPink,
+            alignment: Alignment.center,
+            child: const Icon(
+              Icons.photo_rounded,
+              color: AppColors.primary,
+              size: 40,
+            ),
+          ),
+        );
+      },
     );
   }
 }

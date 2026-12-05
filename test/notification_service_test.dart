@@ -7,7 +7,7 @@ void main() {
     expect(NotificationService.channelId, 'mdrs_daily_memories_v1');
     expect(NotificationService.dailyTopic, 'mdrs_daily_all');
     expect(NotificationService.richDailyTopic, 'mdrs_daily_rich_v2');
-    expect(NotificationService.appVersion, '1.0.0+9');
+    expect(NotificationService.appVersion, '1.0.0+10');
 
     final navKey = GlobalKey<NavigatorState>();
     await NotificationService.initialize(navigatorKey: navKey);

@@ -41,7 +41,7 @@ class NotificationService {
       'Daily funny and emotional MDRS Dorigudda campus memories.';
   static const String dailyTopic = 'mdrs_daily_all';
   static const String richDailyTopic = 'mdrs_daily_rich_v2';
-  static const String appVersion = '1.0.0+9';
+  static const String appVersion = '1.0.0+10';
 
   static final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
