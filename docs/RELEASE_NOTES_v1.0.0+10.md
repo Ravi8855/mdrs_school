@@ -1,3 +1,4 @@
 ﻿# Release Notes — v1.0.0+10 (2026-12-05)
 
 - Published Android Release `1.0.0+10` (89.7MB APK, 79.5MB AAB) with Teacher Zone, Celebrations, and kinetic Intro.
+- Published Shorebird OTA **Patch 2** for `1.0.0+8` and **Patch 1** for `1.0.0+9` (zero reinstall required).
