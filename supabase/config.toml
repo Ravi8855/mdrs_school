@@ -3,3 +3,6 @@
 
 [functions.send-feedback-sms]
 verify_jwt = true
+
+[functions.send-daily-notification]
+verify_jwt = false

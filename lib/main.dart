@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'core/app_colors.dart';
 import 'screens/intro/intro_screen.dart';
 import 'screens/main_shell.dart';
+import 'services/notification_service.dart';
 import 'services/supabase_service.dart';
 
 void main() {
@@ -24,8 +26,9 @@ void main() {
   // Start rendering the pink MDRS intro immediately without blocking first frame
   runApp(const MdrsApp());
 
-  // Initialize Supabase in parallel during intro animation
-  SupabaseService.initialize();
+  // Initialize Supabase and Push Notifications in parallel during intro
+  unawaited(SupabaseService.initialize());
+  unawaited(NotificationService.initialize(navigatorKey: MdrsApp.navigatorKey));
 }
 
 class AppScrollBehavior extends MaterialScrollBehavior {
@@ -46,6 +49,9 @@ class AppScrollBehavior extends MaterialScrollBehavior {
 }
 
 class MdrsApp extends StatefulWidget {
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
+
   const MdrsApp({super.key});
 
   @override
@@ -58,6 +64,7 @@ class _MdrsAppState extends State<MdrsApp> {
   void _completeIntro() {
     if (!mounted || !_showIntro) return;
     setState(() => _showIntro = false);
+    unawaited(NotificationService.onAppReady());
   }
 
   Widget _wrapResponsiveShell(Widget child) {
@@ -127,6 +134,7 @@ class _MdrsAppState extends State<MdrsApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: MdrsApp.navigatorKey,
       title: 'MDRS',
       debugShowCheckedModeBanner: false,
       scrollBehavior: const AppScrollBehavior(),
