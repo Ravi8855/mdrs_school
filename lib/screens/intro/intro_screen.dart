@@ -14,6 +14,7 @@ class IntroScreen extends StatefulWidget {
 
 class _IntroScreenState extends State<IntroScreen>
     with SingleTickerProviderStateMixin {
+  // Preserved signature pink gradient backdrop & deep Navy Blue text palette
   static const Color _pinkCenter = Color(0xFFFFB6D2);
   static const Color _pinkMid = Color(0xFFF68CB8);
   static const Color _pinkEdge = Color(0xFFEA6EA3);
@@ -25,18 +26,17 @@ class _IntroScreenState extends State<IntroScreen>
 
   late final AnimationController _controller;
 
-  late final Animation<double> _ring1Progress;
-  late final Animation<double> _ring2Progress;
-
   late final List<Animation<double>> _letterFades;
   late final List<Animation<double>> _letterScales;
-  late final List<Animation<double>> _letterDrops;
-  late final List<Animation<double>> _letterRotations;
+  late final List<Animation<Offset>> _letterSlides;
+  late final List<Animation<double>> _letterTilts;
+  late final List<Animation<double>> _waveBounces;
 
   late final Animation<double> _trackingAnim;
   late final Animation<double> _shineSweep;
-  late final Animation<double> _underlineAnim;
-  late final Animation<double> _breathScale;
+  late final Animation<double> _arcDrawAnim;
+  late final Animation<double> _impactPulse;
+  late final Animation<double> _exitScale;
   late final Animation<double> _exitFade;
 
   bool _hasCompleted = false;
@@ -47,36 +47,42 @@ class _IntroScreenState extends State<IntroScreen>
 
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2400),
+      duration: const Duration(milliseconds: 2350),
     );
 
-    _ring1Progress = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.72, curve: Curves.easeOutCubic),
-      ),
-    );
-
-    _ring2Progress = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.16, 0.88, curve: Curves.easeOutCubic),
-      ),
-    );
+    // Distinct directional kinetic entrances for M, D, R, S
+    const startOffsets = [
+      Offset(-42.0, -26.0), // M sweeps in from top-left
+      Offset(-10.0, 34.0),  // D springs up from below
+      Offset(10.0, -34.0),  // R drops dynamically from above
+      Offset(42.0, 26.0),   // S sweeps in from bottom-right
+    ];
+    const startTilts = [-0.26, 0.16, -0.16, 0.26];
+    const startScales = [0.35, 1.85, 1.85, 0.35];
 
     _letterFades = List.generate(_letters.length, (i) {
-      final start = 0.04 + i * 0.075;
+      final start = i * 0.055;
       return Tween<double>(begin: 0.0, end: 1.0).animate(
         CurvedAnimation(
           parent: _controller,
-          curve: Interval(start, start + 0.20, curve: Curves.easeOut),
+          curve: Interval(start, start + 0.16, curve: Curves.easeOut),
         ),
       );
     });
 
     _letterScales = List.generate(_letters.length, (i) {
-      final start = 0.04 + i * 0.075;
-      return Tween<double>(begin: 0.48, end: 1.0).animate(
+      final start = i * 0.055;
+      return Tween<double>(begin: startScales[i], end: 1.0).animate(
+        CurvedAnimation(
+          parent: _controller,
+          curve: Interval(start, start + 0.26, curve: Curves.easeOutBack),
+        ),
+      );
+    });
+
+    _letterSlides = List.generate(_letters.length, (i) {
+      final start = i * 0.055;
+      return Tween<Offset>(begin: startOffsets[i], end: Offset.zero).animate(
         CurvedAnimation(
           parent: _controller,
           curve: Interval(start, start + 0.28, curve: Curves.easeOutBack),
@@ -84,9 +90,9 @@ class _IntroScreenState extends State<IntroScreen>
       );
     });
 
-    _letterDrops = List.generate(_letters.length, (i) {
-      final start = 0.04 + i * 0.075;
-      return Tween<double>(begin: 30.0, end: 0.0).animate(
+    _letterTilts = List.generate(_letters.length, (i) {
+      final start = i * 0.055;
+      return Tween<double>(begin: startTilts[i], end: 0.0).animate(
         CurvedAnimation(
           parent: _controller,
           curve: Interval(start, start + 0.26, curve: Curves.easeOutCubic),
@@ -94,59 +100,72 @@ class _IntroScreenState extends State<IntroScreen>
       );
     });
 
-    _letterRotations = List.generate(_letters.length, (i) {
-      final start = 0.04 + i * 0.075;
-      return Tween<double>(begin: 0.65, end: 0.0).animate(
+    // Sequential celebratory wave ripple after letters lock into position
+    _waveBounces = List.generate(_letters.length, (i) {
+      final wStart = 0.42 + i * 0.055;
+      return TweenSequence<double>([
+        TweenSequenceItem(
+          tween: Tween<double>(begin: 0.0, end: -10.0)
+              .chain(CurveTween(curve: Curves.easeOut)),
+          weight: 45,
+        ),
+        TweenSequenceItem(
+          tween: Tween<double>(begin: -10.0, end: 0.0)
+              .chain(CurveTween(curve: Curves.bounceOut)),
+          weight: 55,
+        ),
+      ]).animate(
         CurvedAnimation(
           parent: _controller,
-          curve: Interval(start, start + 0.28, curve: Curves.easeOutCubic),
+          curve: Interval(wStart, (wStart + 0.22).clamp(0.0, 0.92)),
         ),
       );
     });
 
-    _trackingAnim = Tween<double>(begin: 16.0, end: 7.0).animate(
+    // Letters compress slightly cleanly into tight iconic spacing
+    _trackingAnim = Tween<double>(begin: 18.0, end: 5.5).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.10, 0.54, curve: Curves.easeOutCubic),
+        curve: const Interval(0.06, 0.42, curve: Curves.easeOutCubic),
       ),
     );
 
-    _shineSweep = Tween<double>(begin: -0.5, end: 1.5).animate(
+    // Dual kinetic shockwave + sparkles when all 4 letters lock at 0.34
+    _impactPulse = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.40, 0.78, curve: Curves.easeInOut),
+        curve: const Interval(0.26, 0.88, curve: Curves.easeOutCubic),
       ),
     );
 
-    _underlineAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
+    // High-contrast light glint sweeping diagonally across bold italic letters
+    _shineSweep = Tween<double>(begin: -0.45, end: 1.45).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.36, 0.70, curve: Curves.easeOutCubic),
+        curve: const Interval(0.46, 0.82, curve: Curves.easeInOut),
       ),
     );
 
-    _breathScale = TweenSequence<double>([
-      TweenSequenceItem(
-        tween: Tween<double>(begin: 1.0, end: 1.045)
-            .chain(CurveTween(curve: Curves.easeOut)),
-        weight: 50,
-      ),
-      TweenSequenceItem(
-        tween: Tween<double>(begin: 1.045, end: 1.0)
-            .chain(CurveTween(curve: Curves.easeInOut)),
-        weight: 50,
-      ),
-    ]).animate(
+    // Sweeping underline & top flare ribbon
+    _arcDrawAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.68, 0.90),
+        curve: const Interval(0.32, 0.72, curve: Curves.easeOutExpo),
+      ),
+    );
+
+    // Punchy scale-out dissolve into MainShell
+    _exitScale = Tween<double>(begin: 1.0, end: 1.16).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.86, 1.0, curve: Curves.easeInCubic),
       ),
     );
 
     _exitFade = Tween<double>(begin: 1.0, end: 0.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.90, 1.0, curve: Curves.easeIn),
+        curve: const Interval(0.88, 1.0, curve: Curves.easeIn),
       ),
     );
 
@@ -170,7 +189,7 @@ class _IntroScreenState extends State<IntroScreen>
 
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 460),
+        transitionDuration: const Duration(milliseconds: 420),
         pageBuilder: (context, animation, secondaryAnimation) =>
             const MainShell(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
@@ -189,50 +208,57 @@ class _IntroScreenState extends State<IntroScreen>
   Widget _buildNavyMdrsLetters() {
     final gap = _trackingAnim.value;
     final sweepActive =
-        _controller.value >= 0.40 && _controller.value <= 0.80;
+        _controller.value >= 0.46 && _controller.value <= 0.82;
 
     final row = Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(_letters.length, (i) {
-        final transform = Matrix4.identity()
-          ..setEntry(3, 2, 0.0022)
-          ..rotateY(_letterRotations[i].value)
-          ..scaleByDouble(
-            _letterScales[i].value,
-            _letterScales[i].value,
-            1.0,
-            1.0,
-          );
+        final slide = _letterSlides[i].value;
+        final waveY = _waveBounces[i].value;
+        final scale = _letterScales[i].value;
+        final tilt = _letterTilts[i].value;
 
         return Transform.translate(
-          offset: Offset(0, _letterDrops[i].value),
-          child: Transform(
-            alignment: Alignment.center,
-            transform: transform,
-            child: Opacity(
-              opacity: _letterFades[i].value,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: gap * 0.5),
-                child: Text(
-                  _letters[i],
-                  style: GoogleFonts.cinzel(
-                    fontSize: 60,
-                    fontWeight: FontWeight.w900,
-                    height: 1.0,
-                    color: _navyDeep,
-                    shadows: [
-                      Shadow(
-                        color: const Color(0xFF040B24).withAlpha(72),
-                        blurRadius: 16,
-                        offset: const Offset(0, 8),
-                      ),
-                      Shadow(
-                        color: Colors.white.withAlpha(115),
-                        blurRadius: 2,
-                        offset: const Offset(0, -1),
-                      ),
-                    ],
+          offset: Offset(slide.dx, slide.dy + waveY),
+          child: Transform.rotate(
+            angle: tilt,
+            child: Transform.scale(
+              scale: scale,
+              child: Opacity(
+                opacity: _letterFades[i].value,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: gap * 0.5),
+                  child: Text(
+                    _letters[i],
+                    style: GoogleFonts.montserrat(
+                      fontSize: 64,
+                      fontWeight: FontWeight.w900,
+                      fontStyle: FontStyle.italic,
+                      height: 1.0,
+                      color: _navyDeep,
+                      // Crisp multi-layer 3D bevel extrusion matching the MDRS app emblem
+                      shadows: [
+                        const Shadow(
+                          color: Color(0xFF040D29),
+                          offset: Offset(1.5, 2.5),
+                        ),
+                        const Shadow(
+                          color: Color(0xFF020718),
+                          offset: Offset(3.0, 5.0),
+                        ),
+                        Shadow(
+                          color: const Color(0xFF040B24).withAlpha(90),
+                          blurRadius: 16,
+                          offset: const Offset(0, 10),
+                        ),
+                        Shadow(
+                          color: Colors.white.withAlpha(135),
+                          blurRadius: 1.5,
+                          offset: const Offset(-1, -1),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -252,11 +278,11 @@ class _IntroScreenState extends State<IntroScreen>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           stops: [
-            (p - 0.24).clamp(0.0, 1.0),
+            (p - 0.22).clamp(0.0, 1.0),
             (p - 0.08).clamp(0.0, 1.0),
             p.clamp(0.0, 1.0),
             (p + 0.08).clamp(0.0, 1.0),
-            (p + 0.24).clamp(0.0, 1.0),
+            (p + 0.22).clamp(0.0, 1.0),
           ],
           colors: const [
             _navyDeep,
@@ -271,28 +297,51 @@ class _IntroScreenState extends State<IntroScreen>
     );
   }
 
-  Widget _buildNavyAccentLine() {
-    final t = _underlineAnim.value;
-    return Container(
-      width: 150 * t,
-      height: 3.0,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(3),
-        gradient: LinearGradient(
-          colors: [
-            _navyDeep.withAlpha(0),
-            _navyRoyal,
-            _navyDeep,
-            _navyRoyal,
-            _navyDeep.withAlpha(0),
-          ],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: _navyDeep.withAlpha((70 * t).round()),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+  Widget _buildDynamicNavyRibbon() {
+    final t = _arcDrawAnim.value;
+    return SizedBox(
+      width: 210,
+      height: 12,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(
+            width: 196 * t,
+            height: 3.5,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(4),
+              gradient: LinearGradient(
+                colors: [
+                  _navyDeep.withAlpha(0),
+                  _navyRoyal,
+                  _navyDeep,
+                  _navyRoyal,
+                  _navyDeep.withAlpha(0),
+                ],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: _navyDeep.withAlpha((85 * t).round()),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
           ),
+          if (t > 0.25)
+            Container(
+              width: 10,
+              height: 10,
+              transform: Matrix4.rotationZ(math.pi / 4),
+              decoration: BoxDecoration(
+                color: _navyDeep,
+                borderRadius: BorderRadius.circular(2),
+                border: Border.all(
+                  color: Colors.white.withAlpha(190),
+                  width: 1.2,
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -325,21 +374,20 @@ class _IntroScreenState extends State<IntroScreen>
                   fit: StackFit.expand,
                   children: [
                     CustomPaint(
-                      painter: _PinkNavyBackdropPainter(
-                        ring1: _ring1Progress.value,
-                        ring2: _ring2Progress.value,
+                      painter: _KineticPinkNavyPainter(
+                        pulse: _impactPulse.value,
                         navyColor: _navyDeep,
                       ),
                     ),
                     Center(
                       child: Transform.scale(
-                        scale: _breathScale.value,
+                        scale: _exitScale.value,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             _buildNavyMdrsLetters(),
-                            const SizedBox(height: 16),
-                            _buildNavyAccentLine(),
+                            const SizedBox(height: 14),
+                            _buildDynamicNavyRibbon(),
                           ],
                         ),
                       ),
@@ -355,45 +403,64 @@ class _IntroScreenState extends State<IntroScreen>
   }
 }
 
-class _PinkNavyBackdropPainter extends CustomPainter {
-  final double ring1;
-  final double ring2;
+class _KineticPinkNavyPainter extends CustomPainter {
+  final double pulse;
   final Color navyColor;
 
-  const _PinkNavyBackdropPainter({
-    required this.ring1,
-    required this.ring2,
+  const _KineticPinkNavyPainter({
+    required this.pulse,
     required this.navyColor,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final maxRadius = math.min(size.width, size.height) * 0.48;
+    if (pulse <= 0 || pulse >= 1) return;
 
-    if (ring1 > 0 && ring1 < 1) {
-      final r1 = maxRadius * (0.24 + ring1 * 0.76);
-      final alpha1 = ((1.0 - ring1) * 58).round().clamp(0, 255);
-      final p1 = Paint()
+    final center = Offset(size.width / 2, size.height / 2);
+    final maxRadius = math.min(size.width, size.height) * 0.52;
+
+    // 1. Primary crisp white highlight shockwave
+    final outerRadius = maxRadius * (0.18 + pulse * 0.88);
+    final outerAlpha = ((1.0 - pulse) * 145).round().clamp(0, 255);
+    final ringPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4 * (1.0 - pulse * 0.45)
+      ..color = Colors.white.withAlpha(outerAlpha);
+    canvas.drawCircle(center, outerRadius, ringPaint);
+
+    // 2. Trailing subtle navy orbit ring
+    final innerPulse = ((pulse - 0.14) / 0.86).clamp(0.0, 1.0);
+    if (innerPulse > 0) {
+      final innerRadius = maxRadius * (0.14 + innerPulse * 0.72);
+      final innerAlpha = ((1.0 - innerPulse) * 80).round().clamp(0, 255);
+      final navyRingPaint = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
-        ..color = navyColor.withAlpha(alpha1);
-      canvas.drawCircle(center, r1, p1);
+        ..strokeWidth = 1.6
+        ..color = navyColor.withAlpha(innerAlpha);
+      canvas.drawCircle(center, innerRadius, navyRingPaint);
     }
 
-    if (ring2 > 0 && ring2 < 1) {
-      final r2 = maxRadius * (0.20 + ring2 * 0.85);
-      final alpha2 = ((1.0 - ring2) * 115).round().clamp(0, 255);
-      final p2 = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.8
-        ..color = Colors.white.withAlpha(alpha2);
-      canvas.drawCircle(center, r2, p2);
+    // 3. Radial micro sparkle bursts around MDRS emblem
+    const sparkCount = 10;
+    final sparkAlpha = ((1.0 - pulse) * 195).round().clamp(0, 255);
+    final whiteSparkPaint = Paint()..color = Colors.white.withAlpha(sparkAlpha);
+    final navySparkPaint = Paint()
+      ..color = navyColor.withAlpha((sparkAlpha * 0.6).round());
+
+    for (var i = 0; i < sparkCount; i++) {
+      final angle = (i * (2 * math.pi / sparkCount)) + (pulse * 0.35);
+      final dist = maxRadius * (0.24 + pulse * (0.52 + (i % 3) * 0.10));
+      final pt = Offset(
+        center.dx + math.cos(angle) * dist,
+        center.dy + math.sin(angle) * dist,
+      );
+      final radius = (i % 2 == 0 ? 3.2 : 2.1) * (1.0 - pulse * 0.55);
+      canvas.drawCircle(pt, radius, i % 2 == 0 ? whiteSparkPaint : navySparkPaint);
     }
   }
 
   @override
-  bool shouldRepaint(covariant _PinkNavyBackdropPainter oldDelegate) {
-    return oldDelegate.ring1 != ring1 || oldDelegate.ring2 != ring2;
+  bool shouldRepaint(covariant _KineticPinkNavyPainter oldDelegate) {
+    return oldDelegate.pulse != pulse;
   }
 }
