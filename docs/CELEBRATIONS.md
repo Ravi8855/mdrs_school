@@ -5,3 +5,5 @@ Interactive Features page preserving MDRS Dorigudda national days, pledges, and 
 ## Featured Photos (7)
 1. Samvidhana Dinacharane & Student Tribute (4:3)
 2. United Constitution Pledge from Above (16:9)
+3. Full School Disciplined Celebration Lines (16:9)
+4. Campus Celebration Around India Map Rangoli (2:1)
