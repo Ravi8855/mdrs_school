@@ -22,3 +22,4 @@ Firebase Cloud Messaging + Supabase Edge Functions + Android high-priority heads
 
 ## 4. Twice-Daily Randomized IST Schedule
 - Morning slot: random daily minute between 7:00 AM and 11:45 AM IST (within 12:00 PM).
+- Afternoon/Night slot: random daily minute between 1:00 PM and 8:45 PM IST (within 9:00 PM).
