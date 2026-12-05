@@ -4,7 +4,8 @@ import 'package:mdrs_mobile_app/screens/features/features_screen.dart';
 import 'package:mdrs_mobile_app/screens/features/teacher_zone_screen.dart';
 
 void main() {
-  testWidgets('FeaturesScreen navigates cleanly to TeacherZoneScreen with photos',
+  testWidgets(
+      'FeaturesScreen navigates cleanly to streamlined TeacherZoneScreen with 8 photos',
       (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(412, 915));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -21,19 +22,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(TeacherZoneScreen), findsOneWidget);
-    expect(find.text('Mentors of MDRS Dorigudda'), findsOneWidget);
-    expect(find.text('Gallery Reel (8 Photos)'), findsOneWidget);
-    expect(find.text('All (8)'), findsOneWidget);
-
-    // Filter tap verification
-    await tester.tap(find.text('Celebrations (3)'));
-    await tester.pumpAndSettle();
     expect(find.text('Morning Flag Hoisting & Campus Assembly'), findsOneWidget);
+    expect(find.text('Our Guiding Faculty'), findsNothing);
+    expect(find.text("Open Teachers' Soundboard"), findsNothing);
+    expect(find.text('Mentors of MDRS Dorigudda'), findsNothing);
+    expect(find.text('Gallery Reel (8 Photos)'), findsNothing);
 
-    // Lightbox open & close verification
     await tester.tap(find.text('Morning Flag Hoisting & Campus Assembly'));
     await tester.pumpAndSettle();
     expect(find.byType(InteractiveViewer), findsOneWidget);
-    expect(find.textContaining('1 / 3'), findsOneWidget);
+    expect(find.textContaining('1 / 8'), findsOneWidget);
   });
 }
