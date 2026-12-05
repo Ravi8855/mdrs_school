@@ -11,3 +11,6 @@ Dedicated visual tribute inside Interactive Features showcasing real MDRS Dorigu
 6. Indoor Jayanti Ceremony With Students (4:3)
 7. Courtyard Portrait Before Morning Speeches (4:3)
 8. Around the Tiered Flagpost & Floral Rangoli (4:3)
+
+## UX Highlights
+- Built on shared `CampusPhotoShowcaseScreen` with exact aspect ratios and 1x-4x pinch-zoom lightbox.
