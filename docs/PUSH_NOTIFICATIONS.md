@@ -24,3 +24,4 @@ Firebase Cloud Messaging + Supabase Edge Functions + Android high-priority heads
 - Morning slot: random daily minute between 7:00 AM and 11:45 AM IST (within 12:00 PM).
 - Afternoon/Night slot: random daily minute between 1:00 PM and 8:45 PM IST (within 9:00 PM).
 - Scheduler: `pg_cron` job `mdrs_daily_random_push` running on `0,15,30,45 * * * *`.
+- Secrets: `FIREBASE_SERVICE_ACCOUNT_JSON` and `CRON_SECRET`; supports `{ "force": true }` test sends.
