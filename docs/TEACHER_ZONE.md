@@ -5,3 +5,5 @@ Dedicated visual tribute inside Interactive Features showcasing real MDRS Dorigu
 ## Featured Photos (8)
 1. Morning Flag Hoisting & Campus Assembly (4:3)
 2. Beneath the MDRS Dorigudda Signboard (3:4 portrait)
+3. Masters On Campus Tour in Yellow-Red Scarves (4:3)
+4. Honoring Mahatma Gandhi & Dr. B.R. Ambedkar (4:3)
