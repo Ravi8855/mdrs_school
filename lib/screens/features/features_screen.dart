@@ -9,6 +9,7 @@ import 'day_at_mdrs_screen.dart';
 import 'iconic_moments_screen.dart';
 import 'mdrsian_bingo_screen.dart';
 import 'teacher_zone_screen.dart';
+import 'celebrations_screen.dart';
 
 class FeaturesScreen extends StatelessWidget {
   const FeaturesScreen({super.key});
@@ -66,6 +67,19 @@ class FeaturesScreen extends StatelessWidget {
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const DayAtMdrsScreen()),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _buildFeatureTile(
+            context,
+            title: "Celebrations",
+            subtitle: "Constitution Day pledges, Teacher's Day classroom surprises, rangoli & campus festivals.",
+            icon: Icons.celebration_rounded,
+            badge: "ಉತ್ಸವಗಳು • FESTIVALS",
+            accentColor: const Color(0xFFBE185D), // Festive Rose Magenta
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const CelebrationsScreen()),
             ),
           ),
           const SizedBox(height: 14),

@@ -17,7 +17,8 @@ void main() {
 
     expect(find.text('Teacher Zone'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Teacher Zone'));
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Teacher Zone'));
     await tester.pumpAndSettle();
 

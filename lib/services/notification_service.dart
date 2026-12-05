@@ -8,6 +8,7 @@ import '../screens/farewell_shirt/farewell_shirt_screen.dart';
 import '../screens/features/day_at_mdrs_screen.dart';
 import '../screens/features/iconic_moments_screen.dart';
 import '../screens/features/teacher_zone_screen.dart';
+import '../screens/features/celebrations_screen.dart';
 import '../screens/gallery/gallery_screen.dart';
 import '../screens/students_zone/students_zone_screen.dart';
 import '../screens/teachers_soundboard/teachers_soundboard_screen.dart';
@@ -306,6 +307,9 @@ class NotificationService {
         break;
       case 'teacher_zone':
         target = const TeacherZoneScreen();
+        break;
+      case 'celebrations':
+        target = const CelebrationsScreen();
         break;
       case 'voting':
         target = const VotingScreen();
