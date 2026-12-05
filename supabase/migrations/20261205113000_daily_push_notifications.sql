@@ -182,23 +182,22 @@ create extension if not exists pg_net;
 
 -- 6. Daily 2x Randomized Push Scheduler (runs every 15 mins -> Edge Function picks random morning <= 12 PM & afternoon/night 1 PM-9 PM IST)
 -- After deploying `send-daily-notification` with secrets FIREBASE_SERVICE_ACCOUNT_JSON & CRON_SECRET,
--- replace YOUR_CRON_SECRET below and run this block once in Supabase SQL Editor:
-/*
-select cron.schedule(
-  'mdrs_daily_random_push',
-  '*/15 * * * *',
-  $$
-  select net.http_post(
-    url := 'https://rzctidqkprksrzrxewvn.supabase.co/functions/v1/send-daily-notification',
-    headers := jsonb_build_object(
-      'Content-Type', 'application/json',
-      'x-cron-secret', 'YOUR_CRON_SECRET'
-    ),
-    body := '{}'::jsonb
-  );
-  $$
-);
-*/
+-- replace YOUR_CRON_SECRET below and run this command once in Supabase SQL Editor:
+--
+-- select cron.schedule(
+--   'mdrs_daily_random_push',
+--   '0,15,30,45 * * * *',
+--   $$
+--   select net.http_post(
+--     url := 'https://rzctidqkprksrzrxewvn.supabase.co/functions/v1/send-daily-notification',
+--     headers := jsonb_build_object(
+--       'Content-Type', 'application/json',
+--       'x-cron-secret', 'YOUR_CRON_SECRET'
+--     ),
+--     body := '{}'::jsonb
+--   );
+--   $$
+-- );
 do $$
 declare
   v_job_id bigint;
