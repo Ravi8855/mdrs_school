@@ -197,7 +197,8 @@ Deno.serve(async (req) => {
     let title = String(customBody.title ?? "").trim();
     let body = String(customBody.body ?? "").trim();
     let route = String(customBody.route ?? "day_at_mdrs").trim() || "day_at_mdrs";
-    const topic = String(customBody.topic ?? "mdrs_daily_all").trim() || "mdrs_daily_all";
+    const customTopic = String(customBody.topic ?? "").trim();
+    const topic = customTopic || "mdrs_daily_rich_v2";
     const isCustomOverride = Boolean(title && body);
 
     let claimedSlot: PushSlot | null = null;
@@ -351,9 +352,24 @@ Deno.serve(async (req) => {
     const accessToken = await getFirebaseAccessToken(sa);
     const fcmEndpoint = `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`;
 
-    const fcmPayload = {
+    const buildRichDataPayload = (targetTopic: string) => ({
       message: {
-        topic,
+        topic: targetTopic,
+        data: {
+          route,
+          title,
+          body,
+          subText: "MDRS",
+        },
+        android: {
+          priority: "HIGH",
+        },
+      },
+    });
+
+    const buildLegacyPayload = (targetTopic: string) => ({
+      message: {
+        topic: targetTopic,
         notification: {
           title,
           body,
@@ -376,21 +392,39 @@ Deno.serve(async (req) => {
           },
         },
       },
-    };
-
-    const fcmRes = await fetch(fcmEndpoint, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(fcmPayload),
     });
 
-    const fcmJson = await fcmRes.json().catch(() => ({}));
-    const status = fcmRes.ok ? "sent" : `error_${fcmRes.status}`;
+    const postFcm = async (payload: Record<string, unknown>) => {
+      const res = await fetch(fcmEndpoint, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, json };
+    };
 
-    if (fcmRes.ok) {
+    const primaryResult = await postFcm(
+      customTopic && customTopic !== "mdrs_daily_rich_v2"
+        ? buildLegacyPayload(customTopic)
+        : buildRichDataPayload(topic),
+    );
+
+    // Keep 1.0.0+8 devices receiving notifications while 1.0.0+9 unsubscribes from mdrs_daily_all
+    const legacyResult = !customTopic
+      ? await postFcm(buildLegacyPayload("mdrs_daily_all"))
+      : null;
+
+    const sendOk = primaryResult.ok || Boolean(legacyResult?.ok);
+    const fcmJson = legacyResult
+      ? { rich_v2: primaryResult.json, legacy_all: legacyResult.json }
+      : primaryResult.json;
+    const status = sendOk ? "sent" : `error_${primaryResult.status}`;
+
+    if (sendOk) {
       rollbackContext = null;
       if (templateId) {
         await supabase
@@ -418,14 +452,14 @@ Deno.serve(async (req) => {
       template_id: templateId,
       title,
       body,
-      topic,
+      topic: legacyResult ? "mdrs_daily_rich_v2,mdrs_daily_all" : topic,
       status,
       provider_response: fcmJson,
     });
 
     return new Response(
       JSON.stringify({
-        sent: fcmRes.ok,
+        sent: sendOk,
         status,
         istDate,
         istTime: formatIstMinute(istMinute),
@@ -434,11 +468,11 @@ Deno.serve(async (req) => {
         title,
         body,
         route,
-        topic,
+        topic: legacyResult ? "mdrs_daily_rich_v2,mdrs_daily_all" : topic,
         fcm: fcmJson,
       }),
       {
-        status: fcmRes.ok ? 200 : 502,
+        status: sendOk ? 200 : 502,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       },
     );

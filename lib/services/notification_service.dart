@@ -23,20 +23,30 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   } catch (e) {
     debugPrint('[MDRS] Background Firebase init skipped: $e');
   }
+
+  // Render Insta/WhatsApp-style rich notification for high-priority data payloads
+  // (when `notification` block is omitted, Android delegates display to us even when closed).
+  if (message.notification == null &&
+      (message.data['title'] != null || message.data['body'] != null)) {
+    await NotificationService.showRichNotification(message);
+  }
 }
 
 class NotificationService {
   static const String channelId = 'mdrs_daily_memories_v1';
-  static const String channelName = 'MDRS Morning Memories';
+  static const String channelName = 'MDRS Daily Memories';
   static const String channelDesc =
-      'Daily 11:00 AM campus memories and student Iconic Moments alerts.';
+      'Daily funny and emotional MDRS Dorigudda campus memories.';
   static const String dailyTopic = 'mdrs_daily_all';
+  static const String richDailyTopic = 'mdrs_daily_rich_v2';
+  static const String appVersion = '1.0.0+9';
 
   static final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
 
   static GlobalKey<NavigatorState>? _navigatorKey;
-  static bool _initialized = false;
+  static Future<void>? _initFuture;
+  static bool _localInitialized = false;
   static bool _firebaseReady = false;
   static bool _appReady = false;
   static String? _pendingRoute;
@@ -52,37 +62,33 @@ class NotificationService {
     enableLights: true,
   );
 
-  /// Initializes notification channels and Firebase Cloud Messaging listeners.
-  /// Safe to run even in test/web/unconfigured environments without throwing.
-  static Future<void> initialize({
-    GlobalKey<NavigatorState>? navigatorKey,
+  static Future<void> _ensureLocalNotificationsReady({
+    bool checkLaunchDetails = false,
   }) async {
-    if (navigatorKey != null) {
-      _navigatorKey = navigatorKey;
-    }
-    if (_initialized) return;
-    _initialized = true;
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    if (_localInitialized) return;
+    _localInitialized = true;
 
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      try {
-        const initSettings = InitializationSettings(
-          android: AndroidInitializationSettings('ic_notification'),
-        );
-        await _localNotifications.initialize(
-          settings: initSettings,
-          onDidReceiveNotificationResponse: (response) {
-            final route = response.payload?.trim();
-            if (route != null && route.isNotEmpty) {
-              _handleRouteNavigation(route);
-            }
-          },
-        );
+    try {
+      const initSettings = InitializationSettings(
+        android: AndroidInitializationSettings('ic_notification'),
+      );
+      await _localNotifications.initialize(
+        settings: initSettings,
+        onDidReceiveNotificationResponse: (response) {
+          final route = response.payload?.trim();
+          if (route != null && route.isNotEmpty) {
+            _handleRouteNavigation(route);
+          }
+        },
+      );
 
-        await _localNotifications
-            .resolvePlatformSpecificImplementation<
-                AndroidFlutterLocalNotificationsPlugin>()
-            ?.createNotificationChannel(_androidChannel);
+      await _localNotifications
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>()
+          ?.createNotificationChannel(_androidChannel);
 
+      if (checkLaunchDetails) {
         final launchDetails =
             await _localNotifications.getNotificationAppLaunchDetails();
         if (launchDetails?.didNotificationLaunchApp == true) {
@@ -91,10 +97,26 @@ class NotificationService {
             _pendingRoute = payload;
           }
         }
-      } catch (e) {
-        debugPrint('[MDRS] Local notifications init skipped: $e');
       }
+    } catch (e) {
+      _localInitialized = false;
+      debugPrint('[MDRS] Local notifications init skipped: $e');
     }
+  }
+
+  /// Initializes notification channels and Firebase Cloud Messaging listeners.
+  /// Safe to run even in test/web/unconfigured environments without throwing.
+  static Future<void> initialize({
+    GlobalKey<NavigatorState>? navigatorKey,
+  }) {
+    if (navigatorKey != null) {
+      _navigatorKey = navigatorKey;
+    }
+    return _initFuture ??= _initializeInternal();
+  }
+
+  static Future<void> _initializeInternal() async {
+    await _ensureLocalNotificationsReady(checkLaunchDetails: true);
 
     try {
       if (Firebase.apps.isEmpty) {
@@ -111,7 +133,7 @@ class NotificationService {
         sound: true,
       );
 
-      FirebaseMessaging.onMessage.listen(_showForegroundNotification);
+      FirebaseMessaging.onMessage.listen(showRichNotification);
 
       FirebaseMessaging.onMessageOpenedApp.listen((message) {
         final route = message.data['route']?.toString().trim();
@@ -142,6 +164,7 @@ class NotificationService {
   /// and notification navigation happen cleanly on MainShell.
   static Future<void> onAppReady() async {
     _appReady = true;
+    await _initFuture;
 
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       try {
@@ -161,7 +184,8 @@ class NotificationService {
           badge: true,
           sound: true,
         );
-        await FirebaseMessaging.instance.subscribeToTopic(dailyTopic);
+        await FirebaseMessaging.instance.subscribeToTopic(richDailyTopic);
+        unawaited(FirebaseMessaging.instance.unsubscribeFromTopic(dailyTopic));
 
         // ignore: deprecated_member_use
         final token = await FirebaseMessaging.instance.getToken();
@@ -180,21 +204,23 @@ class NotificationService {
     }
   }
 
-  static Future<void> _showForegroundNotification(RemoteMessage message) async {
+  static Future<void> showRichNotification(RemoteMessage message) async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    await _ensureLocalNotificationsReady();
 
     final notification = message.notification;
     final title = notification?.title ??
         message.data['title']?.toString() ??
-        'MDRS Morning Memories ✨';
+        'MDRS Daily Memories ✨';
     final body = notification?.body ??
         message.data['body']?.toString() ??
         'Open MDRS to check today\'s iconic student memories!';
-    final route = message.data['route']?.toString() ?? 'iconic_moments';
+    final route = message.data['route']?.toString() ?? 'day_at_mdrs';
+    final subText = message.data['subText']?.toString().trim();
 
     try {
       await _localNotifications.show(
-        id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+        id: DateTime.now().millisecondsSinceEpoch.remainder(100000),
         title: title,
         body: body,
         payload: route,
@@ -204,17 +230,23 @@ class NotificationService {
             channelName,
             channelDescription: channelDesc,
             icon: 'ic_notification',
+            largeIcon: const DrawableResourceAndroidBitmap('mdrs_notif_logo'),
+            subText: (subText != null && subText.isNotEmpty) ? subText : 'MDRS',
             importance: Importance.max,
             priority: Priority.max,
             playSound: true,
             enableVibration: true,
             color: const Color(0xFFF68CB8),
-            styleInformation: BigTextStyleInformation(body),
+            category: AndroidNotificationCategory.social,
+            styleInformation: BigTextStyleInformation(
+              body,
+              contentTitle: title,
+            ),
           ),
         ),
       );
     } catch (e) {
-      debugPrint('[MDRS] Foreground heads-up notification error: $e');
+      debugPrint('[MDRS] Rich heads-up notification error: $e');
     }
   }
 
@@ -229,6 +261,7 @@ class NotificationService {
           'fcm_token': token,
           'school_id': SupabaseService.currentSchoolId,
           'platform': kIsWeb ? 'web' : defaultTargetPlatform.name,
+          'app_version': appVersion,
           'updated_at': DateTime.now().toIso8601String(),
         },
         onConflict: 'fcm_token',
