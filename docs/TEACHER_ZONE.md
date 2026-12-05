@@ -7,3 +7,5 @@ Dedicated visual tribute inside Interactive Features showcasing real MDRS Dorigu
 2. Beneath the MDRS Dorigudda Signboard (3:4 portrait)
 3. Masters On Campus Tour in Yellow-Red Scarves (4:3)
 4. Honoring Mahatma Gandhi & Dr. B.R. Ambedkar (4:3)
+5. Teachers Together With India Map Rangoli (16:9)
+6. Indoor Jayanti Ceremony With Students (4:3)
