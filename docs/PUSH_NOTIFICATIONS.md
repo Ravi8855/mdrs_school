@@ -18,3 +18,4 @@ Firebase Cloud Messaging + Supabase Edge Functions + Android high-priority heads
 - `device_push_tokens`: stores FCM device tokens per school.
 - `daily_notification_templates`: 23 time-matched funny & emotional one-line messages.
 - `daily_push_schedule`: locks one random IST minute per morning and evening slot daily.
+- `notification_send_logs`: records sent notifications and FCM HTTP v1 responses.
