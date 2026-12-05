@@ -13,3 +13,6 @@ Firebase Cloud Messaging + Supabase Edge Functions + Android high-priority heads
 - Primary Rich Topic: `mdrs_daily_rich_v2` (high-priority data-only)
 - Legacy Topic: `mdrs_daily_all` (auto-unsubscribed after upgrading to rich v2)
 - Branding: Circular pink MDRS app logo `largeIcon`, `subText: 'MDRS'`, and bold `M` status icon.
+
+## 3. Supabase Database Tables
+- `device_push_tokens`: stores FCM device tokens per school.
