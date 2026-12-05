@@ -11,3 +11,4 @@ Firebase Cloud Messaging + Supabase Edge Functions + Android high-priority heads
 ## 2. Android Notification Channel
 - Channel ID: `mdrs_daily_memories_v1` (`Importance.max`)
 - Primary Rich Topic: `mdrs_daily_rich_v2` (high-priority data-only)
+- Legacy Topic: `mdrs_daily_all` (auto-unsubscribed after upgrading to rich v2)
