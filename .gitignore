@@ -43,3 +43,10 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Firebase Admin SDK / local signing secrets (never commit)
+*firebase-adminsdk*.json
+*.jks
+*.keystore
+.env
+.env.*
