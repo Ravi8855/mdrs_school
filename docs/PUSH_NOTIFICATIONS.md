@@ -7,3 +7,6 @@ Firebase Cloud Messaging + Supabase Edge Functions + Android high-priority heads
 - Android Application ID: `com.mdrs.school.mdrs_mobile_app`
 - Config File: `android/app/google-services.json`
 - Core Library Desugaring: `desugar_jdk_libs:2.1.4` enabled in Gradle.
+
+## 2. Android Notification Channel
+- Channel ID: `mdrs_daily_memories_v1` (`Importance.max`)
