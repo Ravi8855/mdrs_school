@@ -193,6 +193,7 @@ class IconicMomentsService {
   /// RLS policies in Supabase guarantee that students only see their own school's published moments.
   /// Seamless dual-source sync: Supabase is primary; legacy REST endpoint & local cache provide resilient fallback & backward-compatibility.
   static Future<List<IconicMoment>> getMoments({String? schoolId}) async {
+    await SupabaseService.initialize();
     final targetSchool = schoolId ?? SupabaseService.currentSchoolId;
     List<IconicMoment> supabaseMoments = [];
     bool supabaseSuccess = false;
@@ -330,6 +331,7 @@ class IconicMomentsService {
 
   /// Add a new student moment to the shared database
   static Future<IconicMoment> addMoment(IconicMoment newMoment) async {
+    await SupabaseService.initialize();
     IconicMoment created = newMoment;
 
     // 1. Supabase shared database

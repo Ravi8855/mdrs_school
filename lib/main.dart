@@ -8,7 +8,7 @@ import 'screens/intro/intro_screen.dart';
 import 'screens/main_shell.dart';
 import 'services/supabase_service.dart';
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Luxury White & Rose Gold status & navigation bars
@@ -21,10 +21,11 @@ void main() async {
     ),
   );
 
-  // Initialize Supabase (with fallback if keys not yet configured)
-  await SupabaseService.initialize();
-
+  // Start rendering the pink MDRS intro immediately without blocking first frame
   runApp(const MdrsApp());
+
+  // Initialize Supabase in parallel during intro animation
+  SupabaseService.initialize();
 }
 
 class AppScrollBehavior extends MaterialScrollBehavior {

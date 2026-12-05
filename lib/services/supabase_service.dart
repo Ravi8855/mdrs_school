@@ -7,6 +7,7 @@ import '../data/models.dart';
 class SupabaseService {
   static SupabaseClient? _client;
   static bool _initialized = false;
+  static Future<void>? _initFuture;
 
   // Supabase keys from environment or config
   static const String _supabaseUrl = String.fromEnvironment(
@@ -18,7 +19,12 @@ class SupabaseService {
     defaultValue: 'sb_publishable_yDthVFBaYvea9Bt-dgomPw_l8j22GEu',
   );
 
-  static Future<void> initialize() async {
+  static Future<void> initialize() {
+    if (_initialized) return Future.value();
+    return _initFuture ??= _performInitialize();
+  }
+
+  static Future<void> _performInitialize() async {
     if (_supabaseUrl.isNotEmpty && _supabaseAnonKey.isNotEmpty) {
       try {
         await Supabase.initialize(
