@@ -8,6 +8,7 @@ import '../teachers_soundboard/teachers_soundboard_screen.dart';
 import 'day_at_mdrs_screen.dart';
 import 'iconic_moments_screen.dart';
 import 'mdrsian_bingo_screen.dart';
+import 'teacher_zone_screen.dart';
 
 class FeaturesScreen extends StatelessWidget {
   const FeaturesScreen({super.key});
@@ -65,6 +66,19 @@ class FeaturesScreen extends StatelessWidget {
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const DayAtMdrsScreen()),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _buildFeatureTile(
+            context,
+            title: "Teacher Zone",
+            subtitle: "Real Republic Day tributes, campus ceremonies & guiding faculty gallery.",
+            icon: Icons.school_rounded,
+            badge: "ಗುರು ವೃಂದ • MENTORS",
+            accentColor: const Color(0xFF6D28D9), // Royal Indigo
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const TeacherZoneScreen()),
             ),
           ),
           const SizedBox(height: 14),
@@ -168,23 +182,28 @@ class FeaturesScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       // Badge Pill
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: accentColor.withAlpha(25),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: accentColor.withAlpha(70), width: 0.9),
-                        ),
-                        child: Text(
-                          badge,
-                          style: GoogleFonts.poppins(
-                            color: accentColor,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.8,
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: accentColor.withAlpha(25),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: accentColor.withAlpha(70), width: 0.9),
+                          ),
+                          child: Text(
+                            badge,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.poppins(
+                              color: accentColor,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.8,
+                            ),
                           ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       // Circular Chevron Button
                       Container(
                         width: 26,
