@@ -4,3 +4,4 @@ Firebase Cloud Messaging + Supabase Edge Functions + Android high-priority heads
 
 ## 1. Firebase Configuration
 - Project ID: `mdrs-school`
+- Android Application ID: `com.mdrs.school.mdrs_mobile_app`
