@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "485219530272",
+    "project_id": "mdrs-school",
+    "storage_bucket": "mdrs-school.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:485219530272:android:6577bc9d36ff9cc250ae45",
+        "android_client_info": {
+          "package_name": "com.mdrs.school.mdrs_mobile_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSJ2YCXNE7DEb02bbaS-hwaHOefC7FL-M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
