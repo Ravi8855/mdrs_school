@@ -6,3 +6,4 @@
 
 ## 2026-12-06 — Play Zone Arcade Update
 - Replaced Feedback bottom navigation tab with **Play Zone** (4 interactive Batch 2015 games: Who Got Caught?, Hostel Squad Maker, 30s Hostel Bell Rush, and Name Scramble without reveal).
+- Published Shorebird OTA patches across all active Android releases: 1.0.0+10 Patch #1 (882672), 1.0.0+9 Patch #2 (882688), and 1.0.0+8 Patch #3 (882701).
