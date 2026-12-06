@@ -9,6 +9,7 @@ import 'day_at_mdrs_screen.dart';
 import 'iconic_moments_screen.dart';
 import 'mdrsian_bingo_screen.dart';
 import 'teacher_zone_screen.dart';
+import '../feedback/feedback_screen.dart';
 import 'celebrations_screen.dart';
 
 class FeaturesScreen extends StatelessWidget {
@@ -132,6 +133,19 @@ class FeaturesScreen extends StatelessWidget {
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const IconicMomentsScreen()),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _buildFeatureTile(
+            context,
+            title: "Memories & Feedback",
+            subtitle: "Leave a warm note, reconnect with friends, or share ideas for our MDRS alumni app.",
+            icon: Icons.chat_bubble_outline_rounded,
+            badge: "SHARE WORDS",
+            accentColor: const Color(0xFF0F766E), // Deep Teal
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const FeedbackScreen()),
             ),
           ),
         ],
