@@ -13,3 +13,7 @@ Interactive 4-game arcade built in the Luxury White & Rose Gold theme (PlayZoneS
 ## 3. 30-Second Hostel Bell Rush (BellRushScreen)
 - 30-second reflex challenge pairing dynamic MDRS prompts with 6 classmate choice buttons (1 valid match + 5 distractors).
 - Combo streak bonus (20 + min(streak * 5, 25) pts) with local high score persistence (ell_rush_best_score).
+
+## 4. Name Scramble (NameScrambleScreen)
+- Interactive letter-tile unscrambler covering all 36 Batch 2015 names with Undo, Clear, Shuffle, and optional clue toggle (Need Clue?).
+- Enforces zero reveal/cheat options: skipping moves to another un-solved friend without revealing the skipped answer, and "Shweta H" preserves its space divider.
