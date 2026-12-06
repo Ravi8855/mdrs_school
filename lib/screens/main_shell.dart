@@ -6,7 +6,7 @@ import 'home/home_screen.dart';
 import 'batches/batches_screen.dart';
 import 'people/people_screen.dart';
 import 'features/features_screen.dart';
-import 'feedback/feedback_screen.dart';
+import 'games/play_zone_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -23,7 +23,7 @@ class _MainShellState extends State<MainShell> {
     BatchesScreen(),
     PeopleScreen(),
     FeaturesScreen(),
-    FeedbackScreen(),
+    PlayZoneScreen(),
   ];
 
   final List<_NavItem> _navItems = const [
@@ -31,7 +31,7 @@ class _MainShellState extends State<MainShell> {
     _NavItem(icon: Icons.groups_outlined, activeIcon: Icons.groups_rounded, label: 'Batches'),
     _NavItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'People'),
     _NavItem(icon: Icons.grid_view_outlined, activeIcon: Icons.grid_view_rounded, label: 'Features'),
-    _NavItem(icon: Icons.chat_bubble_outline_rounded, activeIcon: Icons.chat_bubble_rounded, label: 'Feedback'),
+    _NavItem(icon: Icons.emoji_events_rounded, activeIcon: Icons.emoji_events_rounded, label: 'Play Zone'),
   ];
 
   @override
