@@ -4,3 +4,6 @@ Canonical 36-student game metadata mapped directly from StaticData.batch2015 so 
 
 ## Spoiler-Free Scramble Clues
 - Every classmate includes a house/course scrambleClue vetted by unit tests to guarantee the target student's name never appears in hint text.
+
+## Bell Rush Challenge Matchers
+- Includes 12 category matchers (leader, 	opper, comedian, hostel houses, initials S/A, medical), each verified to have >= 1 match and >= 5 distractors.
