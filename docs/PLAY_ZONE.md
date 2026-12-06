@@ -5,3 +5,7 @@ Interactive 4-game arcade built in the Luxury White & Rose Gold theme (PlayZoneS
 ## 1. Who Got Caught? (WhoGotCaughtScreen)
 - Displays the preset or custom user question **before** spinning so group play builds suspense.
 - Custom-painted 36-slice circular wheel (_FriendsWheelPainter) dims picked classmates without repeats until reset.
+
+## 2. 2015 Hostel Squad Maker (SquadMakerScreen)
+- Sequentially rolls 3 distinct Batch 2015 classmates for Exam Bench Partner, Midnight Snack Partner, and Last-Over Cricket Hero.
+- Supports single-role re-spins and displays a randomized MDRS Squad Verdict with confetti celebration.
