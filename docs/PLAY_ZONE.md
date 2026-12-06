@@ -9,3 +9,7 @@ Interactive 4-game arcade built in the Luxury White & Rose Gold theme (PlayZoneS
 ## 2. 2015 Hostel Squad Maker (SquadMakerScreen)
 - Sequentially rolls 3 distinct Batch 2015 classmates for Exam Bench Partner, Midnight Snack Partner, and Last-Over Cricket Hero.
 - Supports single-role re-spins and displays a randomized MDRS Squad Verdict with confetti celebration.
+
+## 3. 30-Second Hostel Bell Rush (BellRushScreen)
+- 30-second reflex challenge pairing dynamic MDRS prompts with 6 classmate choice buttons (1 valid match + 5 distractors).
+- Combo streak bonus (20 + min(streak * 5, 25) pts) with local high score persistence (ell_rush_best_score).
