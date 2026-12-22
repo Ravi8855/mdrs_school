@@ -523,7 +523,7 @@ class StudentZoneService {
           category: StudentCategory.backbencher,
           tag: 'Lab Tube Percussionist',
           badge: '🔬 Specimen Rebel',
-          rankOrDetail: 'Paramedical Tech',
+          rankOrDetail: 'B.Sc MCZ & Paramedical',
           image: 'assets/images/Bhimu.jpeg',
           description:
               'Mastered making musical sound effects using laboratory test tubes and kept an impressive personal collection of leaves in his dictionary.',
