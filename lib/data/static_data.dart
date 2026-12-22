@@ -170,7 +170,9 @@ class StaticData {
     ),
     AlumniMember(
       name: "Bhimu",
-      qual: "Paramedical Lab Technician",
+      qual: "B.Sc MCZ & Paramedical",
+      qualification: "B.Sc MCZ & Paramedical",
+      location: "Gulbarga",
       image: "assets/images/Bhimu.jpeg",
     ),
     AlumniMember(
@@ -202,6 +204,7 @@ class StaticData {
     AlumniMember(
       name: "Roopa",
       qual: "2nd PUC",
+      location: "Doranahalli",
       image: "assets/images/Roopa.jpeg",
     ),
     AlumniMember(
