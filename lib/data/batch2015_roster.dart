@@ -52,9 +52,9 @@ class Batch2015Roster {
     ),
     "Bhimu": (
       house: "Sindhu House",
-      role: "Sindhu House • Lab Tech",
+      role: "Sindhu House • B.Sc MCZ & Paramedical",
       groups: ["backbencher", "sindhu"],
-      clue: "Sindhu House legend & Paramedical Lab Technician",
+      clue: "Sindhu House legend • B.Sc MCZ & Paramedical in Gulbarga",
     ),
     "Bhimashankar": (
       house: "Sindhu House",
